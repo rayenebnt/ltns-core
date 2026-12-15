@@ -41,6 +41,17 @@ const THEMES = [
 // kept while the demo runs (a later visit shows the same choices)
 const notif = new Map(NOTIFICATION_SETTINGS.map((n) => [n.id, n.on]));
 let mode = null; // 'light' | 'dark' | 'system'; null: the current theme
+// « Système » survives a reload: the shell stores only the theme shown (light | dark)
+const CHOICE = 'vigie.themeChoice';
+const readChoice = () => {
+  try { return localStorage.getItem(CHOICE); } catch { return null; }
+};
+const writeChoice = (v) => {
+  try {
+    if (v === 'system') localStorage.setItem(CHOICE, v);
+    else localStorage.removeItem(CHOICE);
+  } catch { /* private window: not remembered */ }
+};
 
 const BARS = [36, 58, 44, 74, 52, 88, 66];
 
@@ -62,6 +73,7 @@ export default {
     const page = ctx.page;
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
     const system = () => (mq.matches ? 'dark' : 'light');
+    if (mode === null && readChoice() === 'system') mode = 'system'; // chosen before a reload
     // the theme may have changed elsewhere (the sidebar button) since the last visit
     if (mode !== (ctx.theme.get()) && !(mode === 'system' && system() === ctx.theme.get())) mode = ctx.theme.get();
 
@@ -176,6 +188,7 @@ export default {
     }
     function choose(value, el) {
       mode = value;
+      writeChoice(value);
       paintThemes();
       Promise.resolve(ctx.theme.set(value === 'system' ? system() : value, { from: el })).then(() => {
         if (ctx.signal.aborted) return;
@@ -189,7 +202,10 @@ export default {
     window.addEventListener('vigie:theme', (e) => {
       const t = e.detail && e.detail.theme;
       if (!t) return;
-      if (!(mode === 'system' && system() === t)) mode = t;
+      if (!(mode === 'system' && system() === t)) {
+        mode = t;
+        writeChoice(t);
+      }
       paintThemes();
     }, { signal: ctx.signal });
     // « Système » follows the device while this page is open

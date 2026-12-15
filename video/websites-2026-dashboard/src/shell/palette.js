@@ -75,11 +75,14 @@ export function createPalette({ layer, api }) {
     const dark = api.theme.get() === 'dark';
     return [
       { id: 'theme', title: dark ? 'Passer en mode clair' : 'Passer en mode sombre', sub: 'Apparence · touche T',
+        keys: 'theme thème apparence clair sombre nuit jour',
         visual: () => h('span.pal-icon', icon(dark ? Sun : Moon, { size: 1, stroke: 1.8 })),
         run: () => api.theme.toggle() },
-      { id: 'report', title: 'Télécharger le rapport', sub: 'Bilan mensuel · novembre 2026 · PDF',
+      // opens Rapports on the report row, which scrolls into view and pulses (#/rapports?focus=…)
+      { id: 'report', title: 'Bilan mensuel de novembre', sub: 'Rapports · PDF · 2,4 Mo',
+        keys: 'telecharger rapport pdf',
         visual: () => h('span.pal-icon', icon(Download, { size: 1, stroke: 1.8 })),
-        run: () => api.toast() },
+        run: () => api.navigate('rapports', { focus: 'bilan-novembre' }) },
       { id: 'intro', title: 'Revoir l’intro', sub: 'Touche I',
         visual: () => h('span.pal-icon', icon(RotateCcw, { size: 1, stroke: 1.8 })),
         run: () => api.intro() },

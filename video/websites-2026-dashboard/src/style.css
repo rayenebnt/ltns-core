@@ -21,7 +21,7 @@
   --ink: #0D1230;
   --ink-2: #3A4062;
   --ink-3: #7A80A3;
-  --ink-4: #A9AECB;
+  --ink-4: #959BBB;
 
   /* glass */
   --glass: rgba(255, 255, 255, .62);
@@ -30,7 +30,7 @@
   --glass-border: rgba(255, 255, 255, .75);
   --glass-filter: blur(22px) saturate(150%);
   --surface: rgba(255, 255, 255, .92);        /* white pills: buttons, icon dots, chips */
-  --surface-2: rgba(244, 245, 252, .9);       /* inner boxes on a card */
+  --surface-2: rgba(226, 229, 245, .6);       /* inner boxes on a card: recessed grey tiles */
   --sheen: rgba(255, 255, 255, .55);          /* hover sheen over white pills */
   --line: rgba(22, 28, 80, .07);              /* hairlines inside cards */
   --line-2: rgba(22, 28, 80, .12);
@@ -69,7 +69,7 @@
   --chart-4: #D5D8FF;
   --chart-area: #CFC4FA;
   --chart-grid: rgba(22, 28, 80, .07);
-  --chart-label: #A9AECB;
+  --chart-label: #959BBB;
 
   /* patient monitor */
   --monitor-bg: #252A68;
@@ -157,7 +157,7 @@
   --ink: #EEF0FF;
   --ink-2: #C4C8EA;
   --ink-3: #9097C4;
-  --ink-4: #5E6591;
+  --ink-4: #6B73A3;
 
   --glass: rgba(255, 255, 255, .06);
   --glass-strong: rgba(24, 29, 78, .92);
@@ -197,7 +197,7 @@
   --chart-4: rgba(124, 131, 255, .22);
   --chart-area: #6A58D8;
   --chart-grid: rgba(255, 255, 255, .07);
-  --chart-label: #5E6591;
+  --chart-label: #6B73A3;
 
   --tooltip-bg: #EEF0FF;
   --tooltip-ink: #12164A;
@@ -810,12 +810,16 @@ svg { flex: none; }
 .rv-w { display: inline-block; white-space: nowrap; }
 .rv-ch {
   display: inline-block;
+  transform-origin: 0 90%;
   animation: rv-ch var(--rv-dur, 420ms) var(--ease-out) var(--rv-d, 0ms) both;
 }
+/* after the reveal (unsplit in ui/reveal.js): same inline-block layout, no animation, so the
+   title keeps its width (no kerning coming back on a still screen) */
+.rv-chd { display: inline-block; }
 .rv-card { animation: rv-card 420ms var(--ease-out) var(--rv-d, 0ms) both; }
 .rv-item { animation: rv-item 420ms var(--ease-out) var(--rv-d, 0ms) both; }
 .rv-hold { opacity: 0; }
-@keyframes rv-ch { from { opacity: 0; filter: blur(8px); translate: -.25em 0; } }
+@keyframes rv-ch { from { opacity: 0; filter: blur(6px); translate: 0 .2em; scale: .55; } }
 @keyframes rv-card { from { opacity: 0; filter: blur(6px); scale: .965; } }
 @keyframes rv-item { from { opacity: 0; filter: blur(4px); translate: 0 .4rem; } }
 

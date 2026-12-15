@@ -17,7 +17,9 @@
 }
 
 /* One digit window. The .15em padding (cancelled by the negative margin, so the line box does not
-   change) gives the rolling strip room to show a soft hint of its neighbours above and below. */
+   change) gives the rolling strip room to show a soft hint of its neighbours above and below.
+   overflow: clip (not a scroll container) keeps the tall absolute strip out of the page's
+   scrollable area while it rolls; the mask already hides everything outside the padding box. */
 .odo-d {
   position: relative;
   display: inline-block;
@@ -25,6 +27,7 @@
   padding: 0.15em 0;
   margin: -0.15em 0;
   vertical-align: baseline;
+  overflow: clip;
 }
 
 .odo-d.is-rolling {

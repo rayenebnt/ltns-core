@@ -5,7 +5,7 @@
   --ch-tip-bg: var(--tip-bg, var(--glass-strong, rgba(255, 255, 255, 0.86)));
   --ch-tip-border: var(--tip-border, var(--glass-border, rgba(255, 255, 255, 0.75)));
   --ch-grid: var(--chart-grid, var(--line, rgba(22, 28, 80, 0.07)));
-  --ch-label: var(--chart-label, var(--ink-4, #a9aecb));
+  --ch-label: var(--chart-label, var(--ink-4, #959bbb));
   --ch-track: var(--track, rgba(22, 28, 80, 0.06));
   --ch-ease: var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
   position: relative;
@@ -16,7 +16,7 @@
   --ch-tip-bg: var(--tip-bg, var(--glass-strong, rgba(24, 29, 78, 0.88)));
   --ch-tip-border: var(--tip-border, var(--glass-border, rgba(255, 255, 255, 0.09)));
   --ch-grid: var(--chart-grid, var(--line, rgba(255, 255, 255, 0.07)));
-  --ch-label: var(--chart-label, var(--ink-4, #5e6591));
+  --ch-label: var(--chart-label, var(--ink-4, #6b73a3));
   --ch-track: var(--track, rgba(255, 255, 255, 0.07));
 }
 
@@ -64,7 +64,7 @@
   stroke-dasharray: 2 5;
 }
 .ch-guide {
-  stroke: var(--ink-4, #a9aecb);
+  stroke: var(--ink-4, #959bbb);
   stroke-width: 1px;
   stroke-dasharray: 3 4;
   opacity: 0;
@@ -454,7 +454,7 @@
 }
 .ch-prog.is-off .ch-prog-track {
   height: 0.5rem;
-  background: radial-gradient(circle, color-mix(in oklab, var(--ink-4, #a9aecb) 85%, transparent) 0 0.07rem, transparent 0.09rem) 0 50% / 0.4rem 0.5rem repeat-x;
+  background: radial-gradient(circle, color-mix(in oklab, var(--ink-4, #959bbb) 85%, transparent) 0 0.07rem, transparent 0.09rem) 0 50% / 0.4rem 0.5rem repeat-x;
 }
 .ch-prog-now {
   position: absolute;

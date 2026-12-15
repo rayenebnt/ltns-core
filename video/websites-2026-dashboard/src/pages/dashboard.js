@@ -752,7 +752,7 @@ export default {
     const flux = h('section.card.dash-flux', { 'data-order': 5, 'data-hover': '' },
       h('div.card-head', h('h2.card-title', 'Flux de patients'), h('div.card-actions', fluxKebab)),
       h('div.dash-flux-body', gauge));
-    // live: an admission every 9–15 s (the gauge follows once a bar's worth has come in)
+    // live: a new arrival (« passage ») every 9–15 s (the gauge follows once a bar's worth has come in)
     let nextAdmit = performance.now() + rand(9000, 13000);
     ctx.interval(() => {
       if (document.hidden || !gauge.played || performance.now() < nextAdmit) return;

@@ -30,15 +30,25 @@
 .rap-kpi { display: flex; flex-direction: column; min-height: 10.2rem; }
 .rap-kpi .card-head { align-items: center; }
 .rap-kpi .card-title { font-size: .92rem; font-weight: 550; }
-.rap .rap-kpi-value {
+.rap .rap-kpi-row {
   display: flex;
-  align-items: baseline;
+  align-items: flex-end;
+  gap: .8rem;
   margin-top: auto;
   padding-top: .95rem;
+}
+.rap .rap-kpi-value {
+  display: flex;
+  flex: none;
+  align-items: baseline;
+  margin: 0;
   font-size: 2.5rem;
   letter-spacing: -.045em;
 }
 .rap .rap-kpi-value .kpi-unit { margin-left: .22em; font-size: .42em; letter-spacing: -.005em; }
+/* the 12-month line on the right of the figure (as the stat cards of the dashboard): the same width
+   on the four cards (38 % of the row, at most 7.5 rem), clear of « 2,48 M€ » at 90 rem wide */
+.rap .rap-kpi-spark { flex: 0 1 auto; width: 38%; max-width: 7.5rem; min-width: 4rem; height: 2.6rem; margin-left: auto; margin-bottom: .1rem; }
 .rap-kpi-foot {
   display: flex;
   align-items: center;
@@ -112,12 +122,20 @@
 .rap .rap-adm-bars .ch-hb.is-hover .ch-hb-fill { filter: saturate(1.25) brightness(1.06); }
 
 /* ------------------------------------------------------------------ Occupation des lits */
+/* the colour scale of the cells and of the legend: the chart tokens in light; in dark a deeper low
+   and a brighter high (theme tokens mixed), so the night slots and the evening peak read apart */
+.rap { --heat-lo: var(--chart-4); --heat-hi: var(--chart-1); --heat-dot: var(--on-tone); }
+:root[data-theme="dark"] .rap {
+  --heat-lo: color-mix(in srgb, var(--chart-3) 45%, var(--bg));
+  --heat-hi: color-mix(in srgb, var(--chart-1) 62%, var(--ink));
+  --heat-dot: var(--bg); /* a white dot would vanish on the bright peak */
+}
 .rap-scale { display: inline-flex; align-items: center; gap: .45rem; margin-top: .35rem; font-size: .64rem; color: var(--ink-4); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .rap-scale i {
   width: 3.4rem;
   height: .4rem;
   border-radius: var(--radius-pill);
-  background: linear-gradient(90deg, color-mix(in oklab, var(--chart-4) 94%, var(--chart-1)), var(--chart-1));
+  background: linear-gradient(90deg, color-mix(in oklab, var(--heat-lo) 94%, var(--heat-hi)), var(--heat-hi));
 }
 .rap .rap-heatmap { margin-top: 1rem; gap: .3rem; }
 .rap .rap-heatmap .ch-heat-cell { height: 1.32rem; border-radius: .38rem; cursor: crosshair; }
@@ -133,7 +151,7 @@
   height: .34rem;
   margin: -.17rem 0 0 -.17rem;
   border-radius: 50%;
-  background: var(--on-tone);
+  background: var(--heat-dot);
   animation: rap-breathe 2.4s var(--ease-in-out) infinite alternate;
 }
 .rap .rap-heatmap.is-zero .ch-heat-cell.rap-peak::before { animation: none; opacity: 0; }

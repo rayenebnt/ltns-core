@@ -1,8 +1,10 @@
 // Hash router and page transition (SPEC §5.3). Routes: #/dashboard, #/equipe?focus=fontaine...
 // A page module default-exports { id, render(ctx) -> HTMLElement, mount?(el, ctx) -> cleanup }; a
 // fresh DOM is built on every visit. Transition: leave (220 ms: opacity, blur, scale .985) -> gap
-// (200 ms of empty background) -> enter (the reveal choreography). Clicking quickly never breaks it:
-// the newest destination wins, a page that is entering simply leaves from where it is.
+// (30 ms: the new page mounts as the leave ends; its title and skeletons fade in from opacity 0, so
+// there is no empty frame and no visible overlap) -> enter (the reveal choreography). Clicking
+// quickly never breaks it: the newest destination wins, a page that is entering simply leaves from
+// where it is.
 import { NAV_BY_ID, DEFAULT_PAGE } from './nav.js';
 import { reveal, revealNode, playAll } from '../ui/reveal.js';
 import { register as registerTarget, unregister as unregisterTarget } from './registry.js';
@@ -10,7 +12,11 @@ import { onFrame, emit } from './util.js';
 import { now } from './clock.js';
 
 export const LEAVE_MS = 220;
-export const GAP_MS = 200;
+export const GAP_MS = 30;
+// The reveal of a page that comes in after a leave starts this much « early » (a negative delay):
+// mounting a page and painting its first frame take a few frames, during which a fresh animation
+// is held at its start; with the lead, those first frames already show the first letters.
+export const ENTER_LEAD_MS = 60;
 
 export function parseHash(hash = location.hash) {
   const m = /^#\/?([\w-]*)(?:\?(.*))?$/.exec(hash || '');
@@ -98,6 +104,9 @@ export function createRouter({ pages, outlet, services, onNavigate }) {
     return ctx;
   }
 
+  // pages still playing their leave animation (their finish functions)
+  const leaving = new Set();
+
   function leave(page, { instant = false } = {}) {
     if (!page) return;
     page.rv && page.rv.cancel();
@@ -105,10 +114,12 @@ export function createRouter({ pages, outlet, services, onNavigate }) {
     el.inert = true;
     el.style.pointerEvents = 'none';
     const finish = () => {
+      if (!leaving.delete(finish)) return; // already finished
       el.remove();
       try { page.cleanup && page.cleanup(); } catch (err) { console.error(err); }
       page.ctx._dispose();
     };
+    leaving.add(finish);
     if (instant) return finish();
     const anim = el.animate(
       [
@@ -134,6 +145,10 @@ export function createRouter({ pages, outlet, services, onNavigate }) {
     if (!(el instanceof Element)) el = document.createElement('div');
     el.classList.add('page');
     el.dataset.page = id;
+    // With a 30 ms gap, a busy main thread can run this before the leave's finished promise: the
+    // old page (already at opacity 0) must go first, or the new one would mount below it and
+    // reveal() would see every block as below the fold.
+    for (const f of [...leaving]) f();
     outlet.scrollTop = 0;
     outlet.append(el);
     const page = { id, params, el, ctx, cleanup: null, rv: null };
@@ -172,7 +187,7 @@ export function createRouter({ pages, outlet, services, onNavigate }) {
     enterTimer = setTimeout(() => {
       if (token !== seq) return;
       pendingId = null;
-      enter(id, params);
+      enter(id, params, { delay: -ENTER_LEAD_MS });
     }, at - now);
   }
 

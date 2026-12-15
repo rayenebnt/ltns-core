@@ -96,7 +96,7 @@ function meter(frac) {
     if (!instant) {
       anim = fill.animate(
         [{ clipPath: 'inset(0 100% 0 0 round 999rem)' }, { clipPath: 'inset(0 0% 0 0 round 999rem)' }],
-        { duration: 900, delay, easing: EASE_OUT, fill: 'backwards' },
+        { duration: 760, delay, easing: EASE_OUT, fill: 'backwards' },
       );
     }
     return el;
@@ -111,7 +111,7 @@ function meter(frac) {
 }
 
 // Places too long for the footer of a card (the data keeps the full name).
-const SHORT_PLACE = { rousseau: 'Labo d’anatomopathologie' };
+const SHORT_PLACE = { rousseau: 'Laboratoire' }; // the same word as the dashboard's « Équipe de garde »
 
 const state = new WeakMap();
 
@@ -137,11 +137,15 @@ export default {
       autocomplete: 'off',
       spellcheck: 'false',
       onInput: () => onQuery(),
+      // Échap: the first clears the field, the second leaves it (so the keys 1–7, T, I, P work
+      // again); Entrée leaves it too, keeping the results
       onKeydown: (e) => {
-        if (e.key === 'Escape' && input.value) {
-          input.value = '';
-          onQuery({ now: true });
-        }
+        if (e.key === 'Escape') {
+          if (input.value) {
+            input.value = '';
+            onQuery({ now: true });
+          } else input.blur();
+        } else if (e.key === 'Enter') input.blur();
       },
     });
     const clearBtn = h('button.eq-clear', {
@@ -174,7 +178,7 @@ export default {
     const thumb = h('span.eq-thumb');
     const thumbWrap = h('span.eq-thumb-wrap', { 'aria-hidden': 'true' }, thumb);
     const chips = PROVIDER_CHIPS.map((c) => {
-      const count = odometer(String(c.count), { duration: 900 });
+      const count = odometer(String(c.count), { duration: 560 });
       const b = h('button.chip.eq-chip', {
         type: 'button',
         'data-hover': '',
@@ -247,7 +251,7 @@ export default {
           h('div.eq-shift-label', icon(shiftIcon), h('span', p.shiftText)),
           bar),
         h('div.eq-foot',
-          h('span.eq-loc', { title: p.location }, icon(MapPin), h('span', SHORT_PLACE[p.id] || p.location)),
+          h('span.eq-loc', icon(MapPin), h('span', SHORT_PLACE[p.id] || p.location)),
           message, planning));
       const cell = h('div.eq-cell', card);
       ctx.register('equipe.card.' + p.id, card);

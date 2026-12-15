@@ -65,15 +65,21 @@ function updateTip(target) {
     return;
   }
   tipEl.textContent = target.getAttribute('data-tip');
-  const pos = target.getAttribute('data-tip-pos') || 'top';
+  let pos = target.getAttribute('data-tip-pos') || 'top';
   const r = target.getBoundingClientRect();
   const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
   const gap = 0.55 * rem;
+  // keep the tooltip inside the window (8 px margin): flip a side tooltip, slide a top/bottom one
+  const m = 8;
+  const w = tipEl.offsetWidth;
+  if (pos === 'right' && r.right + gap + w > innerWidth - m) pos = 'left';
+  else if (pos === 'left' && r.left - gap - w < m) pos = 'right';
   let x, y;
   if (pos === 'right') { x = r.right + gap; y = r.top + r.height / 2; }
   else if (pos === 'left') { x = r.left - gap; y = r.top + r.height / 2; }
   else if (pos === 'bottom') { x = r.left + r.width / 2; y = r.bottom + gap; }
   else { x = r.left + r.width / 2; y = r.top - gap; }
+  if (pos === 'top' || pos === 'bottom') x = Math.min(Math.max(x, w / 2 + m), innerWidth - w / 2 - m);
   tipEl.dataset.pos = pos;
   tipEl.style.left = x + 'px';
   tipEl.style.top = y + 'px';

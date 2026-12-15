@@ -86,7 +86,7 @@ export const providerById = (id) => PROVIDERS.find((p) => p.id === id);
 /** Counts per status (donut « Couverture des gardes »): disponible 3, bloc 1, pause 1, conge 1, absent 1. */
 export const STATUS_COUNTS = Object.fromEntries(STATUS_ORDER.map((k) => [k, PROVIDERS.filter((p) => p.status === k).length]));
 
-/** « 7 soignants dans 7 services · 5 de garde en ce moment » */
+/** « 7 soignants dans 7 spécialités · 5 de garde en ce moment » */
 export const TEAM_SUMMARY = { providers: PROVIDERS.length, services: 7, onDuty: PROVIDERS.filter((p) => p.onDuty).length };
 
 /** Filter chips of the directory, in this order (count = providers in that service). */
@@ -283,8 +283,9 @@ export const PATIENTS = [
 
 export const patientById = (id) => PATIENTS.find((p) => p.id === id);
 
-/** « 3 860 patients actifs · 214 hospitalisés · 38 sorties prévues aujourd’hui » */
-export const PATIENT_TOTALS = { active: 3860, hospitalised: 214, dischargesToday: 38 };
+/** « 3 860 patients actifs · 149 hospitalisés · 38 sorties prévues aujourd’hui » (149 = the beds
+ * occupied on Services, out of 190) */
+export const PATIENT_TOTALS = { active: 3860, hospitalised: 149, dischargesToday: 38 };
 
 /** Filter of the patients page. */
 export const PATIENT_FILTERS = [
@@ -358,8 +359,8 @@ export const STATS = {
     alertes: { value: 6, actionPct: 17, barcode: bars26(0.4, 0.8) },
   },
   semaine: {
-    rendezVous: { value: 486, delta: 11, compare: 'sur les 7 derniers jours', spark: [52, 61, 58, 70, 66, 64, 72, 69, 78, 74, 81, 86] },
-    patients: { value: 1480, delta: 6, compare: 'sur les 7 derniers jours', bars: [44, 58, 63, 55, 49, 76, 88] },
+    rendezVous: { value: 667, delta: 11, compare: 'vs la semaine dernière', spark: [52, 61, 58, 70, 66, 64, 72, 69, 78, 74, 81, 86] },
+    patients: { value: 1480, delta: 6, compare: 'vs la semaine dernière', bars: [44, 58, 63, 55, 49, 76, 88] },
     alertes: { value: 17, actionPct: 12, barcode: bars26(1.3, 0.9) },
   },
   mois: {
@@ -384,8 +385,9 @@ for (const p of Object.values(STATS)) {
 
 /**
  * « Activité opérationnelle » line chart (y axis 100–400). The Mensuel | Hebdo toggle morphs the
- * lines (same number of points). Series: Admissions (deep line), Sorties (indigo line), Capacité
- * (soft lavender area behind).
+ * lines (same number of points). Series: Admissions (deep line), Sorties (indigo line), Prévision
+ * (soft lavender area behind: the forecast admissions, exceeded in the summer months; the key stays
+ * `capacite`).
  */
 export const OPERATIONS = {
   mensuel: {
@@ -401,10 +403,12 @@ export const OPERATIONS = {
     capacite: [302, 296, 318, 312, 330, 322, 342, 336],
   },
 };
-export const OPERATIONS_SERIES = { admissions: 'Admissions', sorties: 'Sorties', capacite: 'Capacité' };
+export const OPERATIONS_SERIES = { admissions: 'Admissions', sorties: 'Sorties', capacite: 'Prévision' };
 
-/** « Flux de patients » radial gauge: 860 admissions today, 72 % of the daily capacity, ↗ 6 % vs hier. */
-export const FLUX = { value: 860, text: int(860), ratio: 0.72, label: 'admissions aujourd’hui', delta: 6, deltaText: pct(6), compare: 'vs hier' };
+/** « Flux de patients » radial gauge: 860 passages today (every arrival: urgences, consultations,
+ * hôpital de jour; not the monthly « admissions » of the chart beside it), 72 % of the daily
+ * capacity, ↗ 6 % vs hier. */
+export const FLUX = { value: 860, text: int(860), ratio: 0.72, label: 'passages aujourd’hui', delta: 6, deltaText: pct(6), compare: 'vs hier' };
 
 /* ---------------------------------------------------------------------------------------------- */
 /* Rapports                                                                                       */

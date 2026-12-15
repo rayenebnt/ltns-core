@@ -35,7 +35,7 @@ import {
 } from 'lucide';
 import { h, svg, icon, pageHead, seg, rich } from '../ui/dom.js';
 import { odometer } from '../ui/odometer.js';
-import { areaChart, hBars, heatmap, donut } from '../ui/charts.js';
+import { areaChart, hBars, heatmap, donut, sparkArea } from '../ui/charts.js';
 import { eur, pct, int, MONTHS, MONTHS_LONG, DAYS_LONG, NBSP, NNBSP, NDASH } from '../ui/fmt.js';
 import {
   REPORT_KPIS, FINANCE, ADMISSIONS_BY_SERVICE, BED_HEATMAP, READMISSION_CAUSES, RECENT_REPORTS,
@@ -100,16 +100,32 @@ const KPI_LOOK = {
   satisfaction: { icon: Smile, tone: 'ok' },
 };
 
+/**
+ * The 12-month line on the right of each figure, déc. 2025 → nov. 2026 (the months of FINANCE): it
+ * ends on the figure of the card and agrees with its delta (séjour: octobre 4,5 → 4,2 jours;
+ * réhospitalisation: 8,9 % in novembre 2025 → 7,8 %; satisfaction: 89 % in novembre 2025 → 92 %).
+ */
+const KPI_TREND = {
+  recettes: FINANCE.recettes,
+  sejour: [4.8, 4.9, 4.7, 4.6, 4.7, 4.5, 4.4, 4.6, 4.5, 4.4, 4.5, 4.2],
+  rehospitalisation: [8.8, 8.9, 8.7, 8.6, 8.5, 8.6, 8.3, 8.2, 8.3, 8.0, 7.9, 7.8],
+  satisfaction: [89.4, 89.2, 90.1, 89.8, 90.4, 90.9, 91.2, 90.8, 91.5, 91.6, 91.9, 92],
+};
+
 function kpiCard(k) {
   const look = KPI_LOOK[k.id] || { icon: Wallet, tone: 'white' };
   // « 4,2 jours »: the number rolls, the word unit is smaller (« 2,48 M€ », « 7,8 % » stay whole)
   const [num, ...rest] = k.display.split(NBSP);
   const word = rest.join(NBSP);
+  const trend = KPI_TREND[k.id];
   return h('section.card.rap-kpi', { 'data-hover': '', 'data-id': k.id },
     h('div.card-head',
       h('span.icon-dot.rap-ico', { class: look.tone === 'accent' ? 'is-accent' : 'is-' + look.tone }, icon(look.icon)),
       h('h2.card-title', k.label)),
-    h('div.kpi-value.rap-kpi-value', odometer(num), word ? h('span.kpi-unit', word) : null),
+    h('div.rap-kpi-row',
+      h('div.kpi-value.rap-kpi-value', odometer(num), word ? h('span.kpi-unit', word) : null),
+      // drawn by the reveal with the card (data-play)
+      trend ? sparkArea(trend, { color: 'accent', area: true, glow: false, width: 0.2, className: 'rap-kpi-spark' }) : null),
     h('div.rap-kpi-foot',
       h('span.rap-delta', { class: [k.good ? 'is-good' : 'is-bad'] },
         icon(k.trend === 'down' ? ArrowDownRight : ArrowUpRight, { stroke: 2.3 }),
@@ -268,6 +284,8 @@ export default {
       cols: H.slots,
       min: H.min,
       max: H.max,
+      from: '--heat-lo', // rapports.css: a wider range in dark
+      to: '--heat-hi',
       className: 'rap-heatmap',
       tip: (r, c, v) => {
         const d = dayOf(r);

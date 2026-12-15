@@ -8,7 +8,7 @@
 //                     direct children cascade in (header first); [data-cascade] inside a card makes
 //                     its own children cascade instead of itself
 //   [data-play]       components with el.play({ delay, instant }): played when their card content
-//                     (or head piece) appears, +120 ms
+//                     (or head piece) appears, +60 ms
 //   data-order="n"    changes the order of a card in the cascade (default: document order)
 //   data-reveal       on a non-card block: fades in as one piece in the card cascade;
 //                     data-reveal="card": treated as a card; data-reveal="none": left alone
@@ -23,7 +23,7 @@ export const REVEAL = {
   head: 150, headStep: 70,
   card: 100, cardStep: 45,
   content: 380, contentStep: 55, item: 55,
-  play: 120,
+  play: 60,
   cap: 10, // stagger index cap: long pages still settle in about 1.6 s
 };
 
@@ -86,13 +86,15 @@ export function splitTitle(title) {
   return title._rv;
 }
 
+// The spans stay (.rv-w words, .rv-chd characters: inline-block, no animation), so the title keeps
+// the exact layout it had while animating: removing them would bring kerning back and shift the
+// last letters by a few pixels on a still screen.
 function unsplit(title) {
   for (const s of title.querySelectorAll('.rv-ch')) {
-    s.classList.remove('rv-ch');
+    s.classList.replace('rv-ch', 'rv-chd');
     s.style.removeProperty('--rv-d');
     s.style.removeProperty('--rv-dur');
   }
-  for (const w of title.querySelectorAll('.rv-w')) w.classList.remove('rv-w');
 }
 
 /** Children of a card that cascade in ([data-cascade] contributes its own children). */

@@ -80,6 +80,8 @@ export function createSidebar({ onLogo, onSearch, onTheme, onLogout }) {
     if (!b) return;
     b.value = n;
     b.el.classList.toggle('is-gone', !(n > 0));
+    if (n > 0) b.el.setAttribute('aria-label', n + ' à confirmer');
+    else b.el.removeAttribute('aria-label');
     if (n > 0) b.odo.set(String(n), { turns: 0 });
   }
 

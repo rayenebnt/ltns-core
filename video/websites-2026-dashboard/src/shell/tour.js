@@ -127,12 +127,14 @@ export function createTour(v) {
     /**
      * Click a sidebar entry, then drift off it, up into the margin beside the page title: its tooltip
      * leaves the new page, and the next move starts above the cards instead of sweeping across them.
+     * The hand leaves the sidebar to the right first (curve < 0: no other entry lights up on the
+     * way) and rests in the gutter, clear of the title (7.6 rem) as it builds in letter by letter.
      */
     async function navTo(id) {
       if (!(await click('nav.' + id, { after: 60 }))) return false;
       const sb = find('sidebar');
-      const x = sb ? sb.getBoundingClientRect().right + 1.1 * rem() : c.x + 3 * rem();
-      await $(c.moveTo({ x, y: 10 * rem() }, { duration: 560, curve: 0.08 }));
+      const x = sb ? sb.getBoundingClientRect().right + 0.4 * rem() : c.x + 3 * rem();
+      await $(c.moveTo({ x, y: 8.6 * rem() }, { duration: 560, curve: -0.15 }));
       return true;
     }
 
@@ -142,6 +144,11 @@ export function createTour(v) {
       const p = v.intro({ first: true }); // the cut is synchronous: the reset below never shows
       v.closeOverlays();
       v.theme.set('light', { instant: true });
+      // a theme circle still running (T pressed just before P) ignores that: again, under the navy screen
+      if (v.theme.get() !== 'light') {
+        await pause(720);
+        v.theme.set('light', { instant: true });
+      }
       await $(p);
     } else v.closeOverlays();
     await arrive('dashboard', 900);
@@ -181,11 +188,12 @@ export function createTour(v) {
       if (await click('services.sort', { curve: 0.06 })) {
         await pause(380); // the menu opens; a person reads it
         mark('services.sort.occupation');
-        if (await click('services.sort.occupation', { at: [0.4, 0.5] })) await pause(1300);
+        if (await click('services.sort.occupation', { at: [0.4, 0.5] })) await pause(900); // the cards glide
         else v.closeOverlays();
       }
-      mark('services.card.orthopedie');
-      await hover('services.card.orthopedie', 850, { at: [0.55, 0.3] });
+      // the menu has closed over « Attente moyenne »: settle on it, its row lights up in every card
+      mark('services.kpi.wait');
+      await hover('services.kpi.wait', 1100, { at: [0.5, 0.55] });
     }
 
     // ---- 4. Rapports
@@ -194,8 +202,10 @@ export function createTour(v) {
       await arrive('rapports');
       mark('rapports.range.6');
       if (await click('rapports.range.6')) await pause(1000);
+      // from right to left: the hand comes from « 6 mois » (top right) and ends above the heat map,
+      // so the way down to its peak crosses nothing (left to right, it swept over the donut)
       mark('rapports.revenue.scrub');
-      if (await scrub('rapports.revenue', [0.12, 0.55], [0.93, 0.5], 1550)) await pause(250);
+      if (await scrub('rapports.revenue', [0.93, 0.5], [0.12, 0.55], 1550)) await pause(250);
       const peak = find('rapports.heatmap.peak');
       const beds = find('rapports.beds');
       mark('rapports.heatmap.peak');

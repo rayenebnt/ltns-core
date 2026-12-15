@@ -55,7 +55,7 @@ const EASE_DRAW = 'cubic-bezier(.45, .05, .3, 1)';
 const TOKENS = {
   'chart-1': '#2B37D1', 'chart-2': '#5A63EE', 'chart-3': '#9DA4FA', 'chart-4': '#D5D8FF', 'chart-area': '#CFC4FA',
   accent: '#3442E0', 'accent-2': '#6C72F1', 'accent-soft': '#E7E9FF',
-  ink: '#0D1230', 'ink-2': '#3A4062', 'ink-3': '#7A80A3', 'ink-4': '#A9AECB', line: 'rgba(13,18,48,.08)',
+  ink: '#0D1230', 'ink-2': '#3A4062', 'ink-3': '#7A80A3', 'ink-4': '#959BBB', line: 'rgba(13,18,48,.08)',
   ok: '#1DB56B', warn: '#F0A020', danger: '#E5484D', rose: '#E2477F', grey: '#A3A8C3', navy: '#161B4E',
   'ok-soft': '#DCF5E8', 'warn-soft': '#FDF0D6', 'danger-soft': '#FCE2E3', 'rose-soft': '#FBE2EC', 'grey-soft': '#ECEDF4',
 };
@@ -740,7 +740,7 @@ function xyChart(cfg, kind) {
     if (!tip) return;
     const fmt = o.valueFormat || o.yFormat;
     const title = o.tipTitle ? o.tipTitle(i, labels[i]) : labels[i] ?? '';
-    // the lines first, then the areas (« Capacité »), in series order
+    // the lines first, then the areas (« Prévision » on the dashboard), in series order
     const listed = [...series.filter((sr) => sr.tooltip && sr.line), ...series.filter((sr) => sr.tooltip && !sr.line)];
     const rows = listed.map((sr) => tipRow(sr.line ? sr.color : sr.fill, sr.name, fmt(sr.cur[i], sr)));
     const py = series.filter((sr) => sr.line).map((sr) => sr.pts[i].y);
@@ -765,7 +765,7 @@ function xyChart(cfg, kind) {
   // them, the areas rise and fade in behind.
   playable(root, ({ delay, instant, add }) => {
     if (instant || !size.ensure()) return;
-    const D = 980;
+    const D = 800;
     let k = 0;
     for (const sr of series) {
       if (sr.areaEl) add(anim(sr.areaEl, [{ opacity: 0, transform: `translateY(${r2(geo.h * 0.22)}px)` }, { opacity: 1, transform: 'translateY(0)' }], 900, delay + 380 + k * 80, EASE_OUT));
@@ -849,7 +849,7 @@ function xyChart(cfg, kind) {
 /**
  * lineChart({ labels, series: [{ name, values, color }...], area: { name, values, color }, yMin = 100,
  *             yMax = 400, yTicks = [100, 200, 300, 400], yFormat, tipTitle, className })
- * Straight lines with white circle markers, a soft blurred lavender area behind (« Capacité »),
+ * Straight lines with white circle markers, a soft blurred lavender area behind (« Prévision »),
  * vertical guide + glass tooltip on pointer. el.update({ labels, series, area }) morphs (600 ms).
  */
 export function lineChart(cfg) {
@@ -1023,8 +1023,8 @@ export function donut(segments, opts = {}) {
   );
   playable(root, ({ delay, instant, add }) => {
     if (instant) return;
-    add(anim(sweep, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], 1150, delay, EASE_IN_OUT));
-    add(anim(svg, [{ transform: 'rotate(-35deg) scale(.92)' }, { transform: 'rotate(0) scale(1)' }], 1150, delay, EASE_OUT));
+    add(anim(sweep, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], 950, delay, EASE_IN_OUT));
+    add(anim(svg, [{ transform: 'rotate(-35deg) scale(.92)' }, { transform: 'rotate(0) scale(1)' }], 950, delay, EASE_OUT));
   });
   return root;
 }
@@ -1058,7 +1058,7 @@ export function ringGauge(value, opts = {}) {
   root.center = center;
   playable(root, ({ delay, instant, add }) => {
     if (instant) return;
-    add(anim(fill, [{ strokeDashoffset: 1, opacity: 0 }, { strokeDashoffset: 0.995, opacity: 1, offset: 0.02 }, { strokeDashoffset: off(v), opacity: 1 }], 1250, delay, EASE_OUT));
+    add(anim(fill, [{ strokeDashoffset: 1, opacity: 0 }, { strokeDashoffset: 0.995, opacity: 1, offset: 0.02 }, { strokeDashoffset: off(v), opacity: 1 }], 1000, delay, EASE_OUT));
   });
   root.update = (next, { instant = false } = {}) => {
     const was = v;

@@ -191,7 +191,7 @@ export function seg(options, { value, onChange, label, size = '', className = ''
 
 /**
  * The head of a page, following the reveal conventions (ui/reveal.js):
- *   pageHead({ title: 'Annuaire de l’équipe', em: 'soignante', sub: '7 soignants dans 7 services', actions: [button] })
+ *   pageHead({ title: 'Annuaire de l’équipe', em: 'soignante', sub: '7 soignants dans 7 spécialités', actions: [button] })
  *   pageHead({ eyebrow: [chip, 'Bonsoir…'], title: ['Bon retour,', h('br')], em: 'Inès', hero: true })
  * title: text (a space is added before the italic word) or an array of nodes (used as is); em: the
  * italic serif word; after: text after it; sub: subtitle (text or node); eyebrow: small row above the

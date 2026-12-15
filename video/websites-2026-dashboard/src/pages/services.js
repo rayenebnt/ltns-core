@@ -18,7 +18,8 @@
 //   live      « mis à jour en direct »: every 7–11 s a patient moves from one service to another (the
 //             total stays 149) or a waiting time changes by a minute. Both rings sweep, the numbers
 //             roll, today's point of the week line moves and a « +1 » / « −1 » floats up. The moves
-//             stay in bands that keep every colour, pill and KPI true (Orthopédie never moves).
+//             stay in bands that keep every colour, pill and KPI true (Orthopédie never moves). The
+//             sequence is seeded: every visit (every take, every P tour) replays the same moves.
 //
 // #/services?focus=<department id> rings that card. Tour targets: the list in TOUR below.
 import {
@@ -107,11 +108,23 @@ function swapText(el, text, { box = null } = {}) {
 
 const state = new WeakMap();
 
+/**
+ * A small seeded generator (mulberry32): the live changes replay the same sequence on every visit,
+ * so every take (and every P tour) meets the same moves at the same moments.
+ */
+const seeded = (a) => () => {
+  a = (a + 0x6D2B79F5) | 0;
+  let t = Math.imul(a ^ (a >>> 15), 1 | a);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+
 export default {
   id: 'services',
 
   render(ctx) {
     const page = ctx.page;
+    const rnd = seeded(20261116); // the live changes (see mount): the same sequence on every visit
 
     /* ---------------------------------------------------------------- department cards */
     const grid = h('div.svc-grid');
@@ -329,10 +342,10 @@ export default {
       if (!from.length) return false;
       // the emergency department sends most of them
       const er = from.find((it) => it.d.id === 'urgences');
-      const src = er && Math.random() < 0.45 ? er : from[Math.floor(Math.random() * from.length)];
+      const src = er && rnd() < 0.45 ? er : from[Math.floor(rnd() * from.length)];
       const to = items.filter((it) => it !== src && it.beds + 1 <= it.band[1]);
       if (!to.length) return false;
-      const dst = to[Math.floor(Math.random() * to.length)];
+      const dst = to[Math.floor(rnd() * to.length)];
       moveBed(src, -1);
       ctx.timeout(() => moveBed(dst, +1), 420);
       return true;
@@ -349,7 +362,7 @@ export default {
         }
       }
       if (!opts.length) return false;
-      const [it, dw] = opts[Math.floor(Math.random() * opts.length)];
+      const [it, dw] = opts[Math.floor(rnd() * opts.length)];
       it.wait += dw;
       it.waitOdo.set(int(it.wait), { turns: 0, duration: 620 });
       return true;
@@ -361,7 +374,7 @@ export default {
       kpis,
       grid);
 
-    state.set(root, { items, transfer, driftWait });
+    state.set(root, { items, transfer, driftWait, rnd });
     return root;
   },
 
@@ -375,7 +388,7 @@ export default {
     ctx.interval(() => {
       const now = performance.now();
       if (document.hidden || now < next) return;
-      next = now + 7000 + Math.random() * 4000;
+      next = now + 7000 + s.rnd() * 4000;
       if (n++ % 3 === 2) s.driftWait() || s.transfer();
       else s.transfer() || s.driftWait();
     }, 400);

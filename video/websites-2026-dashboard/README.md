@@ -60,7 +60,8 @@ s’appuie sur `window.__vigie` et sur les cibles nommées des pages (`data-tour
 - Services : les transferts de patients en direct sont tirés au hasard, deux prises ne montrent
   pas les mêmes chiffres. Le reste de la visite est identique d’une prise à l’autre.
 - Le thème choisi est retenu d’un chargement à l’autre ; la visite finit en sombre.
-- Données : à 17:41, trois gardes du jour (Rousseau, Fontaine, Benali) sont déjà finies alors que
-  leur statut dit « Disponible » ou « Au bloc ».
+- Captures : une capture Playwright (`page.screenshot()`) prise pendant le cercle du thème montre un
+  aplat sombre au lieu de l’ancienne page. C’est un artefact de capture des View Transitions : à
+  l’écran, comme dans un enregistrement vidéo (screencast), le cercle s’ouvre normalement.
 - Les info-bulles partagées ne sont pas recadrées dans la fenêtre : trop près du bord droit, une
   info-bulle peut dépasser (l’Équipe soignante ouvre la sienne vers la gauche pour l’éviter).

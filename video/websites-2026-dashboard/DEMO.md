@@ -23,7 +23,7 @@ imaginaires : c’est un tableau de bord hospitalier imaginé par LTNS°.
 3. Recharge la page une fois en plein écran (`F5`, Mac : `Cmd` + `R`).
 4. **L’intro se joue toute seule** : l’écran bleu nuit, le logo qui respire, puis un cercle qui
    s’ouvre et le tableau de bord qui se construit. Attends la fin sans rien toucher.
-5. La fenêtre doit faire **plus de 900 px de large**. En dessous, la page affiche seulement
+5. La fenêtre doit faire **au moins 900 px de large**. En dessous, la page affiche seulement
    « Vigie se regarde sur un ordinateur. »
 
 Tout s’adapte à la taille de l’écran : en plein écran, la page remplit toujours la hauteur, en
@@ -112,9 +112,11 @@ Où que tu sois, elle repart de l’intro, en thème clair, sur le tableau de bo
    **RÉA-07**, puis parcourt la courbe « Activité opérationnelle » (l’info-bulle suit les mois).
 3. **Équipe soignante** : filtre « Cardiologie » puis « Tous », survol de la carte de Dr Hugo
    Lambert, puis de « Disponible » dans « Couverture des gardes ».
-4. **Services** : « Trier » → « Occupation », les cartes glissent ; survol de la carte Orthopédie.
-5. **Rapports** : « 6 mois », la courbe se resserre et les totaux roulent ; survol de la courbe,
-   la page descend un peu et le curseur s’arrête sur le pic de la carte de chaleur.
+4. **Services** : « Trier » → « Occupation », les cartes glissent ; puis le curseur se pose sur
+   « Attente moyenne » : la ligne « Attente » s’allume dans chaque carte.
+5. **Rapports** : « 6 mois », la courbe se resserre et les totaux roulent ; le curseur parcourt
+   la courbe de droite à gauche, puis la page descend un peu et il s’arrête sur le pic de la carte de
+   chaleur.
 6. **Final** : clic sur la recherche, le curseur tape « fon », `Entrée` : l’Équipe soignante
    s’ouvre et la carte de Dr Léa Fontaine s’entoure ; clic sur le bouton de thème, le mode sombre
    s’ouvre en cercle ; retour au tableau de bord, en sombre, et le curseur s’efface.
@@ -140,8 +142,9 @@ Variante : avec `?auto=1` à la fin de l’adresse (partie 6), la visite déma
 | `?auto=1` | Lance la visite automatique après l’intro |
 
 Pour deux réglages : `?theme=dark&intro=0` (un seul `?`, puis `&`). Pour ouvrir directement une
-page, ajoute son nom après un `#` tout à la fin : `vigie.html?intro=0#/services`. Pour revenir au
-réglage normal : efface tout ce qui suit `.html`.
+page, ajoute son nom après un `#` tout à la fin : `vigie.html?intro=0#/services`. Les noms :
+`dashboard`, `rendez-vous`, `patients`, `equipe`, `services`, `rapports`, `reglages`. Pour revenir
+au réglage normal : efface tout ce qui suit `.html`.
 
 Le thème choisi avec `T` ou le bouton est retenu d’un chargement à l’autre.
 

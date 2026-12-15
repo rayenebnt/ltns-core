@@ -34,7 +34,8 @@
 }
 .reg-profile { grid-area: profile; }
 .reg-security { grid-area: security; display: flex; flex-direction: column; }
-.reg-notifs { grid-area: notifs; }
+/* the four toggles spread over the height « Apparence » gives the row (no empty band at the bottom) */
+.reg-notifs { grid-area: notifs; display: flex; flex-direction: column; }
 .reg-look { grid-area: look; }
 .reg-about { grid-area: about; }
 
@@ -124,7 +125,7 @@
 .reg-pass { align-self: flex-start; margin-top: auto; }
 
 /* ------------------------------------------------------------------ Notifications */
-.reg-toggles { display: flex; flex-direction: column; }
+.reg-toggles { display: flex; flex: 1; flex-direction: column; justify-content: space-between; }
 .reg-toggle {
   display: flex;
   width: 100%;

@@ -17,8 +17,8 @@ const isDigit = (c) => c >= '0' && c <= '9';
 const numeric = (s) => parseFloat(String(s).replace(/[^\d,.]/g, '').replace(',', '.')) || 0;
 
 const DEFAULTS = {
-  duration: 1150, // ms for the first (leftmost) digit
-  stagger: 55, // each next digit lands this much later (left to right)
+  duration: 700, // ms for the first (leftmost) digit (the reference rolls in about 0.5–0.7 s)
+  stagger: 40, // each next digit lands this much later (left to right)
   turns: null, // extra full turns per digit: number | array (left to right) | null = 2 for the leftmost, 1 for the others
   blur: 0.028, // motion blur while spinning, in em (≈ 1px at 2.4rem)
   zero: true, // start in the zero state (false: show the value at once, no data-play)

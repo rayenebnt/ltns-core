@@ -1,7 +1,7 @@
 // « Patients » (SPEC §7.6, short version): « Suivi des patients ».
 //
 //   head      title + italic « patients », the sub of NAV, « Nouvelle admission » (demo toast)
-//   KPIs      one narrow card: patients actifs 3 860, hospitalisés 214, sorties prévues 38 (odometers)
+//   KPIs      one narrow card: patients actifs 3 860, hospitalisés 149, sorties prévues 38 (odometers)
 //   table     one wide glass card: a segmented filter « Tous · Hospitalisés · Ambulatoire · Sortie
 //             prévue » (with counts that follow the search), a live search (name, service, room,
 //             doctor, reason; accent-insensitive; matches highlighted), « Exporter » (demo toast).
@@ -142,9 +142,12 @@ export default {
       spellcheck: 'false',
       onInput: () => onQuery(),
       onKeydown: (e) => {
-        if (e.key === 'Escape' && input.value) {
-          input.value = '';
-          onQuery({ now: true });
+        // Échap empties the field, a second Échap leaves it (the page shortcuts work again)
+        if (e.key === 'Escape') {
+          if (input.value) {
+            input.value = '';
+            onQuery({ now: true });
+          } else input.blur();
         }
       },
     });

@@ -7,9 +7,10 @@ import { openPopover, openMenu } from './popover.js';
 import { register } from './registry.js';
 
 const ICONS = { HeartPulse, Users, FileText };
-// where each notification leads (by id, then by icon)
-const GO = { n1: 'dashboard', n2: 'equipe', n3: 'rapports' };
-const GO_BY_ICON = { HeartPulse: 'dashboard', Users: 'equipe', FileText: 'rapports' };
+// where each notification leads (by id, then by icon): [page id, params?]; the November report
+// opens Rapports on its row (scrolled into view, pulsing)
+const GO = { n1: ['dashboard'], n2: ['equipe'], n3: ['rapports', { focus: 'bilan-novembre' }] };
+const GO_BY_ICON = { HeartPulse: ['dashboard'], Users: ['equipe'], FileText: ['rapports'] };
 const NOTES = (NOTIFICATIONS || []).map((n) => ({
   id: n.id,
   icon: ICONS[n.icon] || Bell,
@@ -33,7 +34,7 @@ export function createMenus({ api, topbar }) {
         read.add(n.id);
         sync();
         api.closeOverlays();
-        if (n.go) setTimeout(() => api.navigate(n.go), 120);
+        if (n.go) setTimeout(() => api.navigate(...n.go), 120);
       },
     },
       h('span.notif-icon', { class: 'is-' + n.tone }, icon(n.icon, { size: 1, stroke: 1.9 })),
