@@ -1,0 +1,21 @@
+{
+  "name": "ltns-websites-2026-dashboard",
+  "private": true,
+  "version": "1.0.0",
+  "description": "VIGIE : maquette fictive de tableau de bord hospitalier animé (verre dépoli, transitions entre les pages, moniteur en direct) pour la vidéo TikTok « Les sites internet en 2026 »",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "watch": "node build.mjs --watch",
+    "shoot": "node tools/shoot.mjs dist/vigie.html",
+    "avatars": "node tools/avatars.mjs"
+  },
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "lucide": "1.92.0"
+  },
+  "devDependencies": {
+    "@dicebear/collection": "9.4.3",
+    "@dicebear/core": "9.4.3"
+  }
+}
