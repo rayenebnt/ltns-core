@@ -1,0 +1,459 @@
+/* « Tableau de bord » (src/pages/dashboard.js, SPEC §7.1). Every class takes the `dash-` prefix.
+   Tokens only (style.css), rem units (px for hairlines), no :hover (the shell sets .is-hover). */
+
+/* ------------------------------------------------------------------ layout */
+.dash {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 24.75rem;
+  column-gap: 1.75rem;
+  align-items: start;
+}
+.dash-main { min-width: 0; }
+.dash-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap);
+}
+.dash-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: var(--gap);
+  margin-top: var(--gap);
+}
+.dash-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  min-width: 0;
+}
+
+/* ------------------------------------------------------------------ head */
+.dash .page-eyebrow .status.is-pulse::after { left: .5rem; } /* .is-sm: the dot sits .5rem in */
+.dash-swap { display: inline-block; white-space: nowrap; }
+.dash-period .dash-chev { transition: transform .45s var(--spring); }
+.dash-period.is-open .dash-chev { transform: rotate(180deg); }
+.dash-period-menu .menu-hint { font-variant-numeric: tabular-nums; }
+
+/* ------------------------------------------------------------------ stat cards */
+.dash-stat {
+  display: flex;
+  flex-direction: column;
+  min-height: 13.4rem;
+}
+.dash-stat .card-title { font-size: .92rem; font-weight: 550; }
+.dash-stat > .dash-stat-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: .8rem;
+  margin-top: auto;
+  padding-top: 1.2rem;
+}
+.dash-stat .kpi-value {
+  margin: 0;
+  font-size: 2.85rem;
+  letter-spacing: -.045em;
+}
+.dash-stat .ch-spark { flex: none; width: 6.5rem; height: 3.6rem; margin-bottom: .1rem; }
+.dash-stat .ch-mbars { flex: none; width: 6rem; height: 4.1rem; --bar-w: .5rem; }
+.dash-stat .ch-barcode { flex: none; width: 8rem; height: 4.5rem; }
+.dash-stat > .kpi-foot { margin-top: .95rem; white-space: nowrap; }
+.dash-stat .kpi-delta .odo { font-weight: 600; }
+.dash-stat .kpi-foot .dot { margin-right: .1rem; }
+
+/* ------------------------------------------------------------------ Activité opérationnelle */
+.dash-ops .card-head { align-items: flex-start; }
+.dash-legend { display: flex; flex-wrap: wrap; gap: .25rem .85rem; margin-top: .3rem; }
+.dash-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  font-size: .7rem;
+  color: var(--ink-3);
+}
+.dash-legend-item i { width: .5rem; height: .5rem; border-radius: 50%; }
+.dash-ops .dash-ops-chart { height: 14.6rem; margin-top: .7rem; }
+
+/* ------------------------------------------------------------------ Flux de patients */
+.dash-flux { display: flex; flex-direction: column; }
+.dash-flux-body {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: .6rem 0 .2rem;
+}
+.dash-flux-gauge { width: min(100%, 15.4rem); }
+.dash-flux-num {
+  font-size: 3.3rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -.05em;
+  color: var(--ink);
+}
+.dash-flux-lab { margin-top: .45rem; font-size: .72rem; color: var(--ink-3); }
+.dash-flux-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  margin-top: .5rem;
+  font-size: .7rem;
+  color: var(--ink-3);
+}
+.dash-flux-delta b { display: inline-flex; align-items: center; gap: .15rem; color: var(--ink); font-weight: 600; }
+.dash-flux-delta svg { width: .8rem; height: .8rem; color: var(--ok); }
+
+/* ------------------------------------------------------------------ Moniteur patient */
+.dash-mon {
+  --dash-glass: color-mix(in srgb, var(--on-navy) 7%, transparent);
+  --dash-hair: color-mix(in srgb, var(--on-navy) 9%, transparent);
+  --dash-grid: color-mix(in srgb, var(--on-navy) 3.4%, transparent);
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  padding: 1.2rem 1.25rem 1.15rem;
+}
+/* a red glow in the corner while the patient on screen is critical */
+.dash-mon::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(75% 38% at 100% 0%, color-mix(in srgb, var(--danger) 30%, transparent), transparent 72%);
+  opacity: 0;
+  transition: opacity .9s var(--ease-out);
+  pointer-events: none;
+}
+.dash-mon[data-status="critique"]::before { opacity: 1; animation: dash-glow 2.6s var(--ease-in-out) infinite alternate; }
+@keyframes dash-glow { from { opacity: .55; } to { opacity: 1; } }
+
+.dash-mon-head { display: flex; align-items: flex-end; justify-content: space-between; gap: .5rem; }
+.dash-mon-titles { min-width: 0; }
+.dash-mon-titles .card-title { margin-top: .3rem; font-size: 1rem; white-space: nowrap; }
+.dash-live {
+  display: inline-flex;
+  align-items: center;
+  gap: .38rem;
+  font-size: .56rem;
+  font-weight: 700;
+  letter-spacing: .16em;
+  line-height: 1;
+  color: var(--live);
+}
+.dash-live::before {
+  content: '';
+  width: .36rem;
+  height: .36rem;
+  border-radius: 50%;
+  background: var(--live);
+  box-shadow: 0 0 .45rem var(--live);
+  animation: dash-blink 1.2s steps(1, end) infinite;
+}
+@keyframes dash-blink { 50% { opacity: .2; } }
+
+/* bed tabs: the kit's segmented control with a light thumb on navy */
+.dash-mon-tabs.seg {
+  flex: none;
+  padding: .2rem;
+  background: var(--dash-glass);
+  box-shadow: inset 0 0 0 1px var(--dash-hair);
+}
+.dash-mon-tabs .seg-thumb-wrap { inset: .2rem; }
+.dash-mon-tabs .seg-thumb { background: color-mix(in oklab, var(--on-navy) 90%, var(--accent-2)); }
+.dash-mon-tabs .seg-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .32rem;
+  height: 1.65rem;
+  padding: 0 .6rem;
+  font-size: .64rem;
+  font-weight: 600;
+  letter-spacing: .02em;
+  color: var(--on-navy-2);
+  transition: color .3s var(--ease-out);
+}
+.dash-mon-tabs .seg-btn.is-hover { color: var(--on-navy); }
+.dash-mon-tabs .seg-btn.is-active { color: var(--navy); font-weight: 650; }
+.dash-mon-tabs .dot { width: .38rem; height: .38rem; }
+.dash-mon-tabs .dot.is-blink { animation: dash-blink 1s steps(1, end) infinite; }
+
+/* patient row (its content cross-fades on a bed change) */
+.dash-mon-who { margin-top: 1.05rem; }
+.dash-mon-who-in {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'ini name pill' 'ini sub sub';
+  align-items: center;
+  column-gap: .75rem;
+  row-gap: .14rem;
+}
+.dash-mon-who-in > .av-ini { grid-area: ini; }
+.dash-mon-name {
+  grid-area: name;
+  font-size: .92rem;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  color: var(--on-navy);
+  white-space: nowrap;
+}
+.dash-mon-who-in > .status { grid-area: pill; justify-self: end; }
+.dash-mon-sub {
+  grid-area: sub;
+  font-size: .68rem;
+  color: var(--on-navy-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* the scope: ECG + pleth canvas on a dark panel with a faint grid */
+.dash-scope {
+  position: relative;
+  height: 9.6rem;
+  margin-top: .95rem;
+  border-radius: 1rem;
+  overflow: hidden;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--monitor-panel) 82%, var(--monitor-bg)), var(--monitor-panel));
+  box-shadow: inset 0 0 0 1px var(--dash-hair), inset 0 .6rem 1.4rem -.8rem color-mix(in srgb, var(--monitor-panel) 85%, transparent);
+}
+.dash-scope::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--dash-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--dash-grid) 1px, transparent 1px);
+  background-size: 1.1rem 1.1rem;
+  background-position: .5rem .3rem;
+  pointer-events: none;
+}
+.dash-scope::after {
+  content: '';
+  position: absolute;
+  left: .75rem;
+  right: .75rem;
+  top: 58%;
+  border-top: 1px dashed var(--dash-hair);
+  pointer-events: none;
+}
+.dash-scope-cv { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.dash-scope-lab {
+  position: absolute;
+  left: .75rem;
+  z-index: 1;
+  font-size: .56rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+  line-height: 1;
+  color: var(--on-navy-2);
+  pointer-events: none;
+}
+.dash-scope-lab.is-ecg { top: .6rem; }
+.dash-scope-lab.is-pleth { top: calc(58% + .5rem); }
+.dash-scope-probe { display: none; }
+.dash-scope-probe.is-ecg { color: var(--ecg); }
+.dash-scope-probe.is-pleth { color: var(--pleth); }
+
+/* vital tiles */
+.dash-vitals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .5rem;
+  margin-top: .6rem;
+}
+.dash-vital {
+  --alarm: var(--danger);
+  position: relative;
+  padding: .68rem .85rem .72rem;
+  border-radius: .95rem;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--on-navy) 6.5%, transparent), color-mix(in srgb, var(--on-navy) 2.5%, transparent));
+  box-shadow: inset 0 0 0 1px var(--dash-hair);
+}
+.dash-vital::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--alarm), 0 0 1.1rem -.35rem var(--alarm);
+  opacity: 0;
+  transition: opacity .5s var(--ease-out);
+  pointer-events: none;
+}
+.dash-vital.is-warn { --alarm: var(--warn); }
+.dash-vital.is-warn::after { opacity: .5; }
+.dash-vital.is-alarm { --alarm: var(--danger); }
+.dash-vital.is-alarm::after { animation: dash-alarm 1.2s var(--ease-in-out) infinite alternate; }
+@keyframes dash-alarm { from { opacity: .15; } to { opacity: 1; } }
+.dash-vital-lab {
+  display: flex;
+  align-items: center;
+  gap: .32rem;
+  font-size: .6rem;
+  font-weight: 650;
+  letter-spacing: .06em;
+  line-height: 1;
+  color: var(--c);
+}
+.dash-vital-ico { width: .78rem; height: .78rem; }
+.dash-vital-ico.is-heart { fill: currentColor; transform-origin: 50% 55%; }
+.dash-vital-val {
+  display: flex;
+  align-items: baseline;
+  gap: .28rem;
+  margin-top: .42rem;
+  font-size: 1.72rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -.035em;
+  color: var(--c);
+}
+.dash-vital-dia { font-size: .62em; font-weight: 550; letter-spacing: -.02em; opacity: .72; }
+.dash-vital-unit { font-size: .6rem; font-weight: 500; letter-spacing: .01em; color: var(--on-navy-2); }
+
+/* footer: referring doctor and temperature */
+.dash-mon-foot { margin-top: .85rem; }
+.dash-mon-foot-in {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  font-size: .68rem;
+  line-height: 1.2;
+  color: var(--on-navy-2);
+  white-space: nowrap;
+}
+.dash-mon-ref::after { content: '·'; margin-left: .45rem; }
+.dash-mon-foot-in b { font-weight: 600; color: var(--on-navy); }
+.dash-mon-temp { display: inline-flex; align-items: center; gap: .25rem; margin-left: auto; font-variant-numeric: tabular-nums; }
+.dash-mon-temp svg { width: .8rem; height: .8rem; }
+.dash-mon-temp.is-fever { color: var(--warn); }
+
+/* « Prévenir l’équipe » -> « Équipe prévenue » */
+.dash-notify {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 2.6rem;
+  margin-top: .75rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--dash-glass);
+  box-shadow: inset 0 0 0 1px var(--dash-hair);
+  color: var(--on-navy);
+  font-size: .8rem;
+  font-weight: 550;
+  letter-spacing: -.005em;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform .3s var(--ease-out);
+}
+.dash-notify::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--sheen);
+  opacity: 0;
+  transition: opacity .25s var(--ease-out);
+}
+.dash-notify.is-hover::before { opacity: 1; }
+.dash-notify:active { transform: scale(.98); }
+.dash-notify-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--ok) 86%, var(--on-navy)), var(--ok));
+  opacity: 0;
+  transform: scale(.9);
+  transition: opacity .3s var(--ease-out), transform .55s var(--spring-pop);
+}
+.dash-notify.is-sent .dash-notify-bg { opacity: 1; transform: none; }
+.dash-notify-in { display: grid; }
+.dash-notify-a,
+.dash-notify-b {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  white-space: nowrap;
+  transition: transform .55s var(--spring), opacity .25s var(--ease-out), filter .3s var(--ease-out);
+}
+.dash-notify-a svg,
+.dash-notify-b svg { width: 1rem; height: 1rem; }
+.dash-notify-b { opacity: 0; transform: translateY(1.5rem); filter: blur(3px); color: var(--on-tone); }
+.dash-notify.is-sent .dash-notify-a { opacity: 0; transform: translateY(-1.5rem); filter: blur(3px); }
+.dash-notify.is-sent .dash-notify-b { opacity: 1; transform: none; filter: none; }
+.dash-notify.is-sent .dash-notify-b svg { animation: dash-pop .55s var(--spring-pop) .1s both; }
+.dash-bell { transform-origin: 50% 12%; }
+.dash-notify.is-hover:not(.is-sent) .dash-bell { animation: dash-ring .9s var(--ease-out); }
+@keyframes dash-ring {
+  0%, 100% { transform: rotate(0); }
+  15% { transform: rotate(16deg); }
+  30% { transform: rotate(-13deg); }
+  45% { transform: rotate(9deg); }
+  60% { transform: rotate(-5deg); }
+  75% { transform: rotate(2deg); }
+}
+@keyframes dash-pop { from { transform: scale(.3); opacity: 0; } }
+
+/* ------------------------------------------------------------------ Équipe de garde */
+.dash-team .card-head { gap: .6rem; }
+.dash-team-list { display: grid; gap: .5rem; }
+.dash-team-row {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  width: 100%;
+  padding: .6rem .75rem .6rem .6rem;
+  border: 0;
+  border-radius: 1rem;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform .4s var(--ease-out);
+}
+.dash-team-row::before,
+.dash-team-row::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.dash-team-row::before { background: var(--glass-soft); box-shadow: inset 0 0 0 1px var(--line); }
+.dash-team-row::after {
+  background: var(--surface);
+  box-shadow: var(--shadow-chip);
+  opacity: 0;
+  transition: opacity .3s var(--ease-out);
+}
+.dash-team-row.is-hover { transform: translateX(.15rem); }
+.dash-team-row.is-hover::after { opacity: 1; }
+.dash-team-who { flex: 1; min-width: 0; }
+.dash-team-who b {
+  display: block;
+  font-size: .84rem;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.dash-team-who small {
+  display: block;
+  margin-top: .12rem;
+  font-size: .7rem;
+  color: var(--ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dash-team-row > .status { flex: none; }
