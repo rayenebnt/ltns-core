@@ -13,14 +13,13 @@ import { h, icon, pageHead, seg, rich } from '../ui/dom.js';
 import { odometer } from '../ui/odometer.js';
 import { sparkArea, miniBars, barcode, lineChart, radialBars } from '../ui/charts.js';
 import { avatar, initials } from '../ui/avatars.js';
-import { dec, dayDate, MONTHS, MONTHS_LONG, NBSP, NNBSP, int } from '../ui/fmt.js';
+import { dec, dayDate, monthYear, MONTHS, MONTHS_LONG, NBSP, NNBSP, NDASH, int } from '../ui/fmt.js';
 import {
   STATS, PERIODS, DEFAULT_PERIOD, OPERATIONS, OPERATIONS_SERIES, FLUX, MONITOR, ON_CALL, ON_CALL_READY,
   STATUS, SURGERIES_IN_PROGRESS, USER,
 } from '../data/hospital.js';
 
 const EASE = 'cubic-bezier(.22, 1, .36, 1)';
-const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const slug = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); // 'RÉA-04' -> 'rea-04'
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -31,8 +30,9 @@ const PERIOD_LABEL = Object.fromEntries(PERIODS.map((p) => [p.id, p.label]));
  * small helpers
  * ---------------------------------------------------------------------------------------------- */
 
-/** Swaps the text of an inline-block span with a short blur + slide (the old one leaves upward). */
-function swapText(el, text, { dir = 1 } = {}) {
+/** Swaps the text of an inline-block span with a short blur + slide (the old one leaves upward).
+ *  `box`: an element whose width follows the new text smoothly (the period button). */
+function swapText(el, text, { dir = 1, box = null } = {}) {
   if (el.dataset.text === text) return;
   el.dataset.text = text;
   const tok = (el._swap = {});
@@ -42,8 +42,25 @@ function swapText(el, text, { dir = 1 } = {}) {
   );
   out.onfinish = () => {
     if (el._swap !== tok) return;
+    const w0 = box ? box.getBoundingClientRect().width : 0; // as drawn, even mid-morph
+    if (box && box._morph) box._morph.cancel(); // so that w1 below is the natural width
     el.textContent = text;
     out.cancel();
+    if (box) {
+      const w1 = box.getBoundingClientRect().width;
+      if (Math.abs(w1 - w0) > 0.5) {
+        box.classList.add('dash-morphing');
+        const a = (box._morph = box.animate([{ width: `${w0}px` }, { width: `${w1}px` }], { duration: 460, easing: EASE }));
+        a.onfinish = () => {
+          if (box._morph !== a) return;
+          box._morph = null;
+          box.classList.remove('dash-morphing');
+        };
+      } else {
+        box._morph = null;
+        box.classList.remove('dash-morphing');
+      }
+    }
     el.animate(
       [{ opacity: 0, transform: `translateY(${0.35 * dir}em)`, filter: 'blur(3px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }],
       { duration: 340, easing: EASE },
@@ -83,10 +100,10 @@ function periodHints(now) {
   const mon = new Date(d.getFullYear(), d.getMonth(), d.getDate() - dow);
   const sun = new Date(d.getFullYear(), d.getMonth(), d.getDate() - dow + 6);
   const week = mon.getMonth() === sun.getMonth()
-    ? `${mon.getDate()}–${sun.getDate()} ${MONTHS[sun.getMonth()]}`
-    : `${mon.getDate()} ${MONTHS[mon.getMonth()]}–${sun.getDate()} ${MONTHS[sun.getMonth()]}`;
+    ? `${mon.getDate()}${NDASH}${sun.getDate()} ${MONTHS[sun.getMonth()]}`
+    : `${mon.getDate()} ${MONTHS[mon.getMonth()]}${NDASH}${sun.getDate()} ${MONTHS[sun.getMonth()]}`;
   const q = Math.floor(d.getMonth() / 3) * 3;
-  return { jour: dayDate(d), semaine: week, mois: MONTHS_LONG[d.getMonth()], trimestre: `${MONTHS[q]}–${MONTHS[q + 2]}` };
+  return { jour: dayDate(d), semaine: week, mois: MONTHS_LONG[d.getMonth()], trimestre: `${MONTHS[q]}${NDASH}${MONTHS[q + 2]}` };
 }
 
 /* ------------------------------------------------------------------------------------------------
@@ -231,9 +248,10 @@ function createScope(ctx, { hr, rr, onBeat }) {
     return v * amp * (1 + 0.07 * Math.sin(t * 2 * Math.PI * respHz()));
   }
 
-  // y of a value: ECG in the top 58 % (baseline at 64 % of it), pleth below
-  const yE = (v) => H * 0.58 * 0.64 - v * H * 0.58 * 0.47;
-  const yP = (v) => H * 0.58 + H * 0.42 * 0.88 - v * H * 0.42 * 0.62;
+  // y of a value: ECG in the top 58 % (baseline at 66 % of it), pleth below; the R peaks and the
+  // pleth crests stay just under the « II · 25 mm/s » and « Pleth » labels
+  const yE = (v) => H * 0.58 * 0.66 - v * H * 0.58 * 0.44;
+  const yP = (v) => H * 0.58 + H * 0.42 * 0.88 - v * H * 0.42 * 0.58;
 
   function stroke(buf, yOf, col, headVal, core, glow) {
     const G = GAP * remPx;
@@ -408,11 +426,11 @@ function monitorCard(ctx) {
 
   // vital tiles: odometers that drift with short rolls
   const odo = {
-    hr: odometer(String(live.hr)),
-    spo2: odometer(String(live.spo2)),
-    sys: odometer(String(live.sys)),
-    dia: odometer(String(live.dia)),
-    rr: odometer(String(live.rr)),
+    hr: odometer(int(live.hr)),
+    spo2: odometer(int(live.spo2)),
+    sys: odometer(int(live.sys)),
+    dia: odometer(int(live.dia)),
+    rr: odometer(int(live.rr)),
   };
   const heart = icon(Heart, { className: 'dash-vital-ico is-heart' });
   const tile = (key, color, ico, label, value, unit) =>
@@ -515,11 +533,11 @@ function monitorCard(ctx) {
     crossfade(footIn, () => fillFoot(m), { instant: !animate });
     Object.assign(live, m.vitals);
     const opts = animate ? {} : { instant: true };
-    odo.hr.set(String(live.hr), opts);
-    odo.spo2.set(String(live.spo2), opts);
-    odo.sys.set(String(live.sys), opts);
-    odo.dia.set(String(live.dia), opts);
-    odo.rr.set(String(live.rr), opts);
+    odo.hr.set(int(live.hr), opts);
+    odo.spo2.set(int(live.spo2), opts);
+    odo.sys.set(int(live.sys), opts);
+    odo.dia.set(int(live.dia), opts);
+    odo.rr.set(int(live.rr), opts);
     paintAlarms(m);
   }
 
@@ -548,20 +566,20 @@ function monitorCard(ctx) {
     nextDrift = performance.now() + rand(1000, 2000);
     const b = base();
     live.hr = clamp(live.hr + randInt(-2, 2), b.hr - 3, b.hr + 3);
-    odo.hr.set(String(live.hr), { turns: 0, duration: 520 });
+    odo.hr.set(int(live.hr), { turns: 0, duration: 520 });
     if (Math.random() < 0.35) {
       live.spo2 = clamp(live.spo2 + randInt(-1, 1), b.spo2 - 1, Math.min(100, b.spo2 + 1));
-      odo.spo2.set(String(live.spo2), { turns: 0, duration: 520 });
+      odo.spo2.set(int(live.spo2), { turns: 0, duration: 520 });
     }
     if (Math.random() < 0.4) {
       live.rr = clamp(live.rr + randInt(-1, 1), b.rr - 2, b.rr + 2);
-      odo.rr.set(String(live.rr), { turns: 0, duration: 520 });
+      odo.rr.set(int(live.rr), { turns: 0, duration: 520 });
     }
     if (Math.random() < 0.18) {
       live.sys = clamp(live.sys + randInt(-2, 2), b.sys - 3, b.sys + 3);
       live.dia = clamp(live.dia + randInt(-1, 1), b.dia - 2, b.dia + 2);
-      odo.sys.set(String(live.sys), { turns: 0, duration: 520 });
-      odo.dia.set(String(live.dia), { turns: 0, duration: 520 });
+      odo.sys.set(int(live.sys), { turns: 0, duration: 520 });
+      odo.dia.set(int(live.dia), { turns: 0, duration: 520 });
     }
   }
   // the tiles' odometers roll in with the reveal; the drift starts once they have landed
@@ -630,7 +648,7 @@ export default {
 
     const head = pageHead({
       eyebrow: [
-        h('span.status.ok.is-white.is-sm.is-pulse.dash-chip', `${SURGERIES_IN_PROGRESS} interventions en cours`),
+        h('span.status.ok.is-white.is-sm.is-pulse.dash-chip', `${int(SURGERIES_IN_PROGRESS)} interventions en cours`),
         h('span', `${hello}, voici votre hôpital aujourd’hui`),
       ],
       title: ['Bon retour,', h('br')],
@@ -642,7 +660,7 @@ export default {
     /* ---- stat cards */
     const delta = (odo) => h('span.kpi-delta.up', icon(ArrowUpRight, { stroke: 2.2 }), odo);
     const stat = {
-      rdv: { value: odometer(S0.rendezVous.text), chart: sparkArea(S0.rendezVous.spark, { min: Math.min(...S0.rendezVous.spark) * 0.92 }), d: odometer(S0.rendezVous.deltaText), cmp: h('span.dash-swap', { 'data-text': S0.rendezVous.compare }, S0.rendezVous.compare) },
+      rdv: { value: odometer(S0.rendezVous.text), chart: sparkArea(S0.rendezVous.spark), d: odometer(S0.rendezVous.deltaText), cmp: h('span.dash-swap', { 'data-text': S0.rendezVous.compare }, S0.rendezVous.compare) },
       pat: { value: odometer(S0.patients.text), chart: miniBars(S0.patients.bars), d: odometer(S0.patients.deltaText), cmp: h('span.dash-swap', { 'data-text': S0.patients.compare }, S0.patients.compare) },
       alr: { value: odometer(S0.alertes.text), chart: barcode(S0.alertes.barcode), d: odometer(S0.alertes.actionText) },
     };
@@ -661,7 +679,7 @@ export default {
       const dir = PERIODS.findIndex((p) => p.id === id) > PERIODS.findIndex((p) => p.id === period) ? 1 : -1;
       period = id;
       const S = STATS[id];
-      swapText(periodLabel, PERIOD_LABEL[id], { dir });
+      swapText(periodLabel, PERIOD_LABEL[id], { dir, box: periodBtn });
       stat.rdv.value.set(S.rendezVous.text);
       stat.rdv.chart.update(S.rendezVous.spark, { duration: 700 });
       stat.rdv.d.set(S.rendezVous.deltaText);
@@ -688,7 +706,7 @@ export default {
     const ops = lineChart({
       ...opData(opMode),
       className: 'dash-ops-chart',
-      tipTitle: (i, label) => (opMode === 'mensuel' ? `${cap(MONTHS_LONG[i])} 2026` : `Semaine ${String(label).replace(/\D/g, '')}`),
+      tipTitle: (i, label) => (opMode === 'mensuel' ? monthYear(new Date(2026, i, 1), { capitalize: true }) : `Semaine ${String(label).replace(/\D/g, '')}`),
     });
     const opSeg = seg([{ value: 'mensuel', label: 'Mensuel' }, { value: 'hebdo', label: 'Hebdo' }], {
       value: opMode,
@@ -749,7 +767,7 @@ export default {
 
     /* ---- Équipe de garde */
     const team = h('section.card.dash-team', { 'data-order': 6 },
-      h('div.card-head', h('h2.card-title', 'Équipe de garde'), h('span.status.ok.is-sm', `${ON_CALL_READY} prêts`)),
+      h('div.card-head', h('h2.card-title', 'Équipe de garde'), h('span.status.ok.is-sm', `${int(ON_CALL_READY)} prêts`)),
       h('div.dash-team-list', { 'data-cascade': '' }, ON_CALL.map((o) => {
         const p = o.provider;
         const st = STATUS[p.status];
@@ -758,7 +776,7 @@ export default {
           'aria-label': `${p.name}, ${o.subtitle}, ${st.label}`,
           onClick: () => ctx.navigate('equipe', { focus: o.id }),
         },
-        avatar(p.avatar, { size: 2.6, status: p.status, ring: false, alt: '' }),
+        avatar(p.avatar, { size: 2.8, status: p.status, ring: false, alt: '' }),
         h('span.dash-team-who', h('b', p.name), h('small', o.subtitle)),
         h('span.status.is-sm', { class: st.pill }, st.label));
         ctx.register(`dashboard.team.row.${o.id}`, row);
@@ -778,6 +796,7 @@ export default {
     ctx.register('dashboard.activity.kebab', opsKebab);
     ctx.register('dashboard.flux', flux);
     ctx.register('dashboard.flux.gauge', gauge);
+    ctx.register('dashboard.flux.kebab', fluxKebab);
     ctx.register('dashboard.team', team);
 
     return h('div.dash',

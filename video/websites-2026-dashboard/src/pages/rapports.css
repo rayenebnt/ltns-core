@@ -1,0 +1,297 @@
+/* « Rapports & analyses » (src/pages/rapports.js, SPEC §7.4). Every class takes the `rap-` prefix.
+   Tokens only (style.css), rem units (px for hairlines), no :hover (the shell sets .is-hover).
+   Chart internals (.ch-*) are only re-sized here, always under .rap (so these rules win whatever
+   the order of the stylesheets in the bundle). */
+
+/* ------------------------------------------------------------------ layout */
+.rap-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gap);
+}
+.rap-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap);
+  margin-top: var(--gap);
+}
+.rap-grid > .card { display: flex; flex-direction: column; }
+.rap-grid > .rap-fin { grid-column: span 2; min-height: 21.6rem; }
+.rap .card-head { align-items: flex-start; }
+.rap .card-head .card-sub { margin-top: .2rem; }
+.rap-swap { display: block; }
+
+/* ------------------------------------------------------------------ head */
+.rap-export .rap-chev { width: .85rem; height: .85rem; margin-left: -.15rem; opacity: .8; transition: transform .45s var(--spring); }
+.rap-export.is-open .rap-chev { transform: rotate(180deg); }
+.rap-export-menu .menu-hint { font-size: .66rem; font-weight: 600; letter-spacing: .04em; }
+
+/* ------------------------------------------------------------------ KPI cards */
+.rap-kpi { display: flex; flex-direction: column; min-height: 10.2rem; }
+.rap-kpi .card-head { align-items: center; }
+.rap-kpi .card-title { font-size: .92rem; font-weight: 550; }
+.rap .rap-kpi-value {
+  display: flex;
+  align-items: baseline;
+  margin-top: auto;
+  padding-top: .95rem;
+  font-size: 2.5rem;
+  letter-spacing: -.045em;
+}
+.rap .rap-kpi-value .kpi-unit { margin-left: .22em; font-size: .42em; letter-spacing: -.005em; }
+.rap-kpi-foot {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin-top: .75rem;
+  font-size: .75rem;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.rap-ico.is-white { color: var(--ink-2); }
+.rap-ico.is-warn { background: var(--warn-soft); color: var(--warn-ink); box-shadow: none; }
+.rap-ico.is-ok { background: var(--ok-soft); color: var(--ok-ink); box-shadow: none; }
+
+/* the delta pill: green when the change is good news (also when it goes down) */
+.rap-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: .18rem;
+  height: 1.45rem;
+  padding: 0 .55rem 0 .4rem;
+  border-radius: var(--radius-pill);
+  font-size: .72rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.rap-delta > svg { width: .82rem; height: .82rem; }
+.rap-delta.is-good { background: var(--ok-soft); color: var(--ok-ink); }
+.rap-delta.is-bad { background: var(--danger-soft); color: var(--danger); }
+
+/* ------------------------------------------------------------------ Recettes et dépenses */
+.rap-sum { display: flex; align-items: stretch; margin-top: 1.15rem; }
+.rap-sum-item { display: flex; flex-direction: column; gap: .4rem; padding-right: 1.6rem; }
+.rap-sum-item + .rap-sum-item { padding-left: 1.6rem; border-left: 1px solid var(--line); }
+.rap-sum-label { display: inline-flex; align-items: center; gap: .4rem; font-size: .72rem; color: var(--ink-3); }
+.rap-sum-label i { width: .5rem; height: .5rem; border-radius: 50%; }
+.rap-sum-value {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -.035em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.rap .rap-fin-chart { flex: 1 1 12rem; min-height: 12rem; height: auto; margin-top: .75rem; }
+/* month labels sliding out during the 3 / 6 / 12 mois morph fade at the plot edge, never outside the card */
+.rap .rap-fin-chart .ch-xl {
+  -webkit-mask-image: linear-gradient(90deg, transparent .5rem, var(--ink) 1.5rem);
+  mask-image: linear-gradient(90deg, transparent .5rem, var(--ink) 1.5rem);
+}
+
+/* ------------------------------------------------------------------ Admissions par service */
+.rap .rap-adm-bars { flex: 1; align-content: space-between; gap: .5rem; margin-top: 1rem; }
+.rap .rap-adm-bars .ch-hb { align-items: center; row-gap: .32rem; transition: opacity .3s var(--ease-out); }
+.rap .rap-adm-bars .ch-hb-label { display: inline-flex; align-items: center; gap: .55rem; min-width: 0; font-size: .8rem; }
+.rap .rap-adm-bars .ch-hb-value { font-size: .85rem; }
+.rap .rap-adm-bars .ch-hb-track { height: .45rem; }
+.rap .rap-adm-bars .ch-hb-fill { transition: filter .3s var(--ease-out); }
+.rap-adm-ico {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: .45rem;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.rap-adm-ico > svg { width: .82rem; height: .82rem; }
+.rap-adm-share { color: var(--ink-4); font-size: .68rem; font-variant-numeric: tabular-nums; }
+.rap .rap-adm-bars:has(.ch-hb.is-hover) .ch-hb:not(.is-hover) { opacity: .42; }
+.rap .rap-adm-bars .ch-hb.is-hover .ch-hb-fill { filter: saturate(1.25) brightness(1.06); }
+
+/* ------------------------------------------------------------------ Occupation des lits */
+.rap-scale { display: inline-flex; align-items: center; gap: .45rem; margin-top: .35rem; font-size: .64rem; color: var(--ink-4); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rap-scale i {
+  width: 3.4rem;
+  height: .4rem;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, color-mix(in oklab, var(--chart-4) 94%, var(--chart-1)), var(--chart-1));
+}
+.rap .rap-heatmap { margin-top: 1rem; gap: .3rem; }
+.rap .rap-heatmap .ch-heat-cell { height: 1.32rem; border-radius: .38rem; cursor: crosshair; }
+.rap .rap-heatmap .ch-heat-rl { padding-right: .45rem; }
+.rap .rap-heatmap .ch-heat-cl { padding-top: .15rem; }
+/* the peak of the week: a small white dot that breathes */
+.rap .rap-heatmap .ch-heat-cell.rap-peak::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: .34rem;
+  height: .34rem;
+  margin: -.17rem 0 0 -.17rem;
+  border-radius: 50%;
+  background: var(--on-tone);
+  animation: rap-breathe 2.4s var(--ease-in-out) infinite alternate;
+}
+.rap .rap-heatmap.is-zero .ch-heat-cell.rap-peak::before { animation: none; opacity: 0; }
+@keyframes rap-breathe { from { opacity: .45; transform: scale(.8); } to { opacity: 1; transform: scale(1.15); } }
+.rap-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: auto;
+  padding-top: 1rem;
+}
+.rap-stat { display: flex; flex-direction: column; gap: .3rem; padding-top: .85rem; border-top: 1px solid var(--line); }
+.rap-stat + .rap-stat { padding-left: 1rem; }
+.rap-stat-label { font-size: .68rem; color: var(--ink-3); }
+.rap-stat-value { font-size: 1.15rem; font-weight: 600; line-height: 1; letter-spacing: -.03em; color: var(--ink); }
+.rap-stat-note { font-size: .66rem; color: var(--ink-4); }
+
+/* ------------------------------------------------------------------ Motifs de réhospitalisation */
+.rap-readm-body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 10.2rem) minmax(0, 1fr);
+  align-items: center;
+  gap: 1.25rem;
+  margin-top: .6rem;
+}
+.rap-donut-wrap { position: relative; }
+.rap-donut-num {
+  display: block;
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -.045em;
+  color: var(--ink);
+}
+.rap-donut-lab { margin-top: .3rem; font-size: .66rem; color: var(--ink-3); }
+.rap-legend { display: grid; gap: .62rem; }
+.rap-leg {
+  display: grid;
+  grid-template-columns: .5rem minmax(0, 1fr) 2.4rem;
+  align-items: center;
+  column-gap: .5rem;
+  row-gap: .22rem;
+  font-size: .72rem;
+  color: var(--ink-2);
+  transition: opacity .3s var(--ease-out);
+}
+.rap-leg .dot { grid-area: 1 / 1; }
+.rap-leg-label { grid-area: 1 / 2 / 2 / 4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rap-leg .rap-wipe { grid-area: 2 / 2; }
+.rap-leg-value { grid-area: 2 / 3; text-align: right; font-size: .72rem; line-height: 1.1; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.rap-legend.has-on .rap-leg:not(.is-on) { opacity: .38; }
+.rap-wipe {
+  display: block;
+  height: .26rem;
+  border-radius: var(--radius-pill);
+  background: var(--track);
+  overflow: hidden;
+}
+.rap-wipe > i { display: block; height: 100%; border-radius: inherit; }
+.rap-wipe.is-zero > i { clip-path: inset(0 100% 0 0 round 999rem); }
+
+/* ------------------------------------------------------------------ Rapports récents */
+.rap-all { height: 2rem; padding: 0 .8rem; margin-top: .1rem; color: var(--accent); }
+.rap-doc-list { display: flex; flex-direction: column; flex: 1; justify-content: space-between; margin-top: .55rem; }
+.rap-doc {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  margin: 0 -.6rem;
+  padding: .62rem .6rem;
+  border-radius: 1rem;
+}
+.rap-doc + .rap-doc::before {
+  content: '';
+  position: absolute;
+  left: .6rem;
+  right: .6rem;
+  top: 0;
+  border-top: 1px solid var(--line);
+}
+.rap-doc::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--surface-2);
+  opacity: 0;
+  transition: opacity .25s var(--ease-out);
+}
+.rap-doc[data-hover].is-hover::after { opacity: 1; }
+.rap-doc.is-focus::after { background: var(--accent-soft); animation: rap-focus 1.8s var(--ease-in-out) 2 both; }
+@keyframes rap-focus { 0%, 100% { opacity: 0; } 25%, 60% { opacity: 1; } }
+.rap-doc-ico {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: .8rem;
+}
+.rap-doc-ico > svg { width: 1.05rem; height: 1.05rem; }
+.rap-doc-ico.is-pdf { background: var(--accent-soft); color: var(--accent); }
+.rap-doc-ico.is-xlsx { background: var(--ok-soft); color: var(--ok-ink); }
+.rap-doc-text { flex: 1; min-width: 0; }
+.rap-doc-title {
+  overflow: hidden;
+  font-size: .8rem;
+  font-weight: 550;
+  letter-spacing: -.005em;
+  color: var(--ink);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.rap-doc-meta { display: flex; gap: .35rem; margin-top: .2rem; font-size: .68rem; color: var(--ink-3); white-space: nowrap; }
+.rap-doc-sep { color: var(--ink-4); }
+.rap-doc-new { flex: none; height: 1.3rem; padding: 0 .5rem; font-size: .64rem; }
+
+/* the download button: arrow -> progress ring -> green check */
+.rap-dl { flex: none; overflow: visible; }
+.rap-dl > svg { position: relative; z-index: 1; }
+.rap-dl > .rap-dl-check {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin: -.45rem 0 0 -.45rem;
+  color: var(--on-tone);
+  opacity: 0;
+  transform: scale(.4) rotate(-12deg);
+  transition: opacity .18s var(--ease-out), transform .2s var(--ease-out);
+}
+.rap-dl-ok {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: var(--ok);
+  box-shadow: 0 .6rem 1.2rem -.5rem var(--ok);
+  opacity: 0;
+  transform: scale(.55);
+  transition: opacity .2s var(--ease-out), transform .2s var(--ease-out);
+}
+.rap-dl-ring {
+  position: absolute;
+  inset: -.28rem;
+  pointer-events: none;
+}
+.rap-dl-ring > svg { display: block; width: 100%; height: 100%; overflow: visible; transform: rotate(-90deg); }
+.rap-dl-ring circle {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+.rap-dl.is-done > .rap-dl-arrow { opacity: 0; }
+.rap-dl.is-done > .rap-dl-check { opacity: 1; transform: none; transition: opacity .2s var(--ease-out), transform .55s var(--spring-pop); }
+.rap-dl.is-done > .rap-dl-ok { opacity: 1; transform: none; transition: opacity .25s var(--ease-out), transform .5s var(--spring-pop); }

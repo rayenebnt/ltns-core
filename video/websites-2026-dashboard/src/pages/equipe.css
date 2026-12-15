@@ -94,7 +94,7 @@
 .eq-chips .eq-chip.is-active::before { opacity: 0; box-shadow: none; }
 .eq-chips .eq-chip.is-active[data-hover].is-hover::before { opacity: 0; }
 .eq-chip .count { display: inline-flex; min-width: .5rem; transition: color .25s var(--ease-out); }
-.eq-chip.is-empty { color: var(--ink-4); }
+.eq-chip.is-empty:not(.is-active) { color: var(--ink-4); }
 .eq-chip.is-active .count { color: var(--ink-3); }
 
 /* ------------------------------------------------------------------ grid of provider cards */

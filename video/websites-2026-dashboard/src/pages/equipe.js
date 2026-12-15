@@ -36,6 +36,7 @@ const NNBSP = ' ';
 const NBSP = ' ';
 const EASE_OUT = 'cubic-bezier(.22, 1, .36, 1)';
 const EASE_LEAVE = 'cubic-bezier(.4, 0, .9, .55)';
+const EASE_GLIDE = 'cubic-bezier(.25, .9, .3, 1)';
 
 /** Lowercase, without accents: « Pédiatre » and « pediatre » match. One char in, one char out. */
 const fold = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -218,10 +219,13 @@ export default {
       const st = STATUS[p.status];
       const av = avatar(p.avatar, { size: 4.5, status: p.status });
       av.classList.add('eq-av');
-      const pill = h('span.status.is-sm.is-white.eq-pill', { class: st.pill }, st.label);
+      // the pill and the tag are inline-flex: their text lives in one span, so a highlight never splits a word
+      const pillText = h('span', st.label);
+      const tagText = h('span', p.department);
+      const pill = h('span.status.is-sm.is-white.eq-pill', { class: st.pill }, pillText);
       const name = h('h3.eq-name', p.name);
       const role = h('p.eq-role', p.role);
-      const tag = h('span.tag.eq-tag', p.department);
+      const tag = h('span.tag.eq-tag', tagText);
       const bar = p.shift
         ? progress({ start: p.shift.start, end: p.shift.end, now: now0 })
         : progress({ off: true, now: now0 });
@@ -249,7 +253,7 @@ export default {
       ctx.register('equipe.card.' + p.id, card);
       ctx.register('equipe.message.' + p.id, message);
       ctx.register('equipe.planning.' + p.id, planning);
-      return { p, st, card, cell, name, role, tag, pill, bar, anims: [], leaving: false };
+      return { p, st, card, cell, name, role, tagText, pillText, bar, anims: [], leaving: false };
     });
 
     const emptyText = h('p.eq-empty-text');
@@ -271,8 +275,8 @@ export default {
       for (const it of items) {
         it.name.replaceChildren(...marked(it.p.name, query));
         it.role.replaceChildren(...marked(it.p.role, query));
-        it.tag.replaceChildren(...marked(it.p.department, query));
-        it.pill.replaceChildren(...marked(it.st.label, query));
+        it.tagText.replaceChildren(...marked(it.p.department, query));
+        it.pillText.replaceChildren(...marked(it.st.label, query));
       }
       for (const x of chips) {
         const n = PROVIDERS.filter((p) => matches(p) && (x.c.id === 'all' || p.departmentId === x.c.id)).length;
@@ -365,8 +369,8 @@ export default {
       for (const it of entering) it.cell.hidden = false;
       empty.hidden = next.size > 0;
 
-      // Last + Invert + Play
-      const glide = easing('--spring');
+      // Last + Invert + Play (a long glide gets no overshoot: 3 % of 40rem would read as a misalignment)
+      const glide = EASE_GLIDE;
       for (const it of staying) {
         const a = first.get(it);
         const b = it.cell.getBoundingClientRect();
@@ -375,7 +379,7 @@ export default {
         if (Math.abs(dx) + Math.abs(dy) < 1) continue;
         it.anims.push(it.cell.animate(
           [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0, 0)' }],
-          { duration: 680, easing: glide },
+          { duration: 640, easing: glide },
         ));
       }
       for (const it of leaving) {
@@ -390,7 +394,7 @@ export default {
         const delay = d0 + i * 55;
         it.anims.push(it.cell.animate(
           [{ transform: 'translateY(.9rem) scale(.93)' }, { transform: 'translateY(0) scale(1)' }],
-          { duration: 640, delay, easing: glide, fill: 'backwards' },
+          { duration: 620, delay, easing: easing('--spring'), fill: 'backwards' },
         ));
         it.anims.push(it.card.animate(
           [{ opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)' }],
@@ -458,8 +462,10 @@ export default {
     const countdown = (d) => duration(Math.ceil(minutesLeft(d) - 1e-6));
     const inOdo = odometer(countdown(now0));
     const dayBar = progress({ start: '07:00', end: NEXT_HANDOVER.time, now: now0, from: '07:00', to: NEXT_HANDOVER.time, className: 'eq-day-bar' });
+    // the stack sits at the right edge of the screen: the tooltips open to the left (the shared tip is not clamped)
     const stack = h('div.eq-stack', NIGHT_TEAM.map((n) =>
-      h('span.eq-stack-item', { 'data-hover': '', 'data-tip': `${n.name} · ${n.role}` }, avatar(n.avatar, { size: 2.35 }))));
+      h('span.eq-stack-item', { 'data-hover': '', 'data-tip': `${n.name} · ${n.role}`, 'data-tip-pos': 'left' },
+        avatar(n.avatar, { size: 2.35 }))));
     const relay = h('section.card.eq-relay', { 'data-order': 9 },
       h('div.card-head',
         h('div', h('h2.card-title', NEXT_HANDOVER.label), h('p.card-sub', `Équipe de nuit · ${NIGHT_TEAM.length} soignants`)),

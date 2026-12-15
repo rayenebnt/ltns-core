@@ -1,0 +1,255 @@
+/* Services (src/pages/services.js, SPEC §7.3). Every class of this page starts with svc-.
+   Tokens only (style.css), rem units (px for hairlines), no :hover ([data-hover].is-hover),
+   animated properties: transform / opacity / filter / clip-path. */
+
+.svc {
+  --svc-track: var(--track);         /* the ring's empty part: a neutral pale ring, as in the reference */
+  --avatar-cut: var(--surface);      /* ring around the avatars' status dots = the card surface */
+}
+:root[data-theme="dark"] .svc { --avatar-cut: color-mix(in oklab, var(--navy) 62%, var(--bg)); }
+
+/* ------------------------------------------------------------------ head: the sort menu */
+.svc-sort { gap: .5rem; padding: 0 1rem 0 .95rem; }
+.svc-sort > svg:first-child { color: var(--ink-3); transition: color .3s var(--ease-out); }
+.svc-sort.is-sorted > svg:first-child { color: var(--accent); }
+.svc-sort .svc-chev { color: var(--ink-3); transition: transform .45s var(--spring); }
+.svc-sort.is-open .svc-chev { transform: rotate(180deg); }
+.svc-sort-label { display: inline-block; white-space: nowrap; }
+.svc-morphing { overflow: hidden; }   /* while the button's width follows its new label */
+.svc-sort-menu .menu-hint { font-size: .7rem; }
+
+/* ------------------------------------------------------------------ KPI cards */
+.svc-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gap);
+}
+.svc-kpi {
+  display: flex;
+  flex-direction: column;
+  padding: 1.2rem 1.375rem 1.25rem;
+}
+.svc-kpi > .card-head { gap: .75rem; min-height: 2.15rem; }
+.svc-kpi-label { font-size: .9rem; font-weight: 550; letter-spacing: -.01em; }
+.svc-kpi > .kpi-value { margin-top: 1rem; }
+.svc-kpi .kpi-unit { margin-left: .2em; }
+.svc-kpi > .kpi-foot { margin-top: .85rem; gap: .3rem; white-space: nowrap; }
+.svc-kpi .kpi-delta { gap: .15rem; }
+.svc-strong { color: var(--ink); font-weight: 600; }
+
+/* tinted icon circles (green: the staff, amber: the waiting time) */
+.svc-ic-ok { background: linear-gradient(var(--ok-soft), var(--ok-soft)), var(--surface); color: var(--ok-ink); }
+.svc-ic-warn { background: linear-gradient(var(--warn-soft), var(--warn-soft)), var(--surface); color: var(--warn-ink); }
+
+/* ------------------------------------------------------------------ grid of department cards */
+.svc-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap);
+  margin-top: var(--gap);
+}
+.svc-cell { display: flex; min-width: 0; transform-origin: 50% 40%; }
+.svc-cell > .svc-dep { flex: 1; }
+
+.svc-dep {
+  display: flex;
+  flex-direction: column;
+  min-height: 18.1rem;
+  padding: 1.15rem 1.375rem 1.2rem;
+}
+.svc-dep[data-hover] { transition: transform .45s var(--ease-out), opacity .35s var(--ease-out); }
+
+/* head: icon tile, name and floor, kebab */
+.svc-dep-head { display: flex; align-items: center; gap: .85rem; min-height: 2.7rem; }
+.svc-dep-icon { box-shadow: 0 .6rem 1.2rem -.5rem var(--accent-glow), inset 0 1px 0 var(--sheen-on-accent); }
+.svc-dep-id { flex: 1; min-width: 0; }
+.svc-dep-name {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -.018em;
+  color: var(--ink);
+}
+.svc-dep-loc {
+  margin: .2rem 0 0;
+  font-size: .72rem;
+  line-height: 1.25;
+  color: var(--ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.svc-kebab { align-self: flex-start; width: 2rem; height: 2rem; margin-top: .1rem; }
+.svc-kebab > svg { width: .95rem; height: .95rem; }
+
+/* body: the occupancy ring, then the rows */
+.svc-dep-body {
+  display: grid;
+  grid-template-columns: 7.4rem minmax(0, 1fr);
+  align-items: center;
+  column-gap: 1.5rem;
+  margin-top: 1.35rem;
+}
+.svc-ring-wrap { display: flex; }
+.svc-ring { width: 7.4rem; }
+.svc-ring-num {
+  font-size: 1.55rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -.045em;
+  color: var(--ink);
+}
+.svc-ring-lab { margin-top: .32rem; font-size: .64rem; font-weight: 500; color: var(--ink-3); }
+
+.svc-rows { display: flex; flex-direction: column; gap: .62rem; min-width: 0; }
+.svc-row {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 1.15rem;
+  font-size: .76rem;
+  color: var(--ink-3);
+  transition: opacity .3s var(--ease-out), color .3s var(--ease-out);
+}
+.svc-row > svg { flex: none; width: .9rem; height: .9rem; color: var(--ink-4); transition: color .3s var(--ease-out); }
+.svc-row-label { white-space: nowrap; }
+.svc-row-val {
+  margin-left: auto;
+  font-size: .95rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -.02em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.svc-row-val small { margin-left: .05rem; font-size: .68rem; font-weight: 500; letter-spacing: 0; color: var(--ink-4); }
+/* the highlight a KPI card puts on a row (fades in behind it) */
+.svc-row::before {
+  content: '';
+  position: absolute;
+  inset: -.3rem -.55rem;
+  z-index: -1;
+  border-radius: .6rem;
+  background: var(--accent-soft);
+  opacity: 0;
+  transition: opacity .3s var(--ease-out);
+}
+.svc-pill-row { display: flex; margin-top: .2rem; }
+
+/* « +1 » / « −1 » just left of the beds figure when a patient moves (live) */
+.svc-row-val { position: relative; }
+.svc-bump {
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  margin: -.53rem .5rem 0 0;
+  padding: .2rem .4rem;
+  letter-spacing: 0;
+  border-radius: var(--radius-pill);
+  background: color-mix(in oklab, var(--svc-tone, var(--accent)) 16%, var(--surface));
+  box-shadow: var(--shadow-chip);
+  font-size: .66rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in oklab, var(--svc-tone, var(--accent)) 78%, var(--ink));
+  pointer-events: none;
+}
+
+/* footer: the head of department (a link to the team directory) and the week's line */
+.svc-dep-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .8rem;
+  margin-top: auto;
+  padding-top: 1.2rem;
+}
+.svc-head {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  min-width: 0;
+  margin: -.3rem;
+  padding: .3rem .55rem .3rem .3rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.svc-head::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--surface);
+  box-shadow: var(--shadow-chip);
+  opacity: 0;
+  transition: opacity .25s var(--ease-out);
+}
+.svc-head[data-hover].is-hover::before { opacity: 1; }
+.svc-head-text { display: flex; flex-direction: column; min-width: 0; }
+.svc-head-text small { font-size: .64rem; line-height: 1.2; color: var(--ink-3); }
+.svc-head-text b {
+  margin-top: .14rem;
+  font-size: .8rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.svc-head-go {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  opacity: 0;
+  transform: translateX(-.35rem) scale(.7);
+  transition: opacity .22s var(--ease-out), transform .45s var(--spring-pop);
+}
+.svc-head-go > svg { width: .78rem; height: .78rem; }
+.svc-head[data-hover].is-hover .svc-head-go { opacity: 1; transform: none; }
+
+.svc-trend { flex: none; width: 7.2rem; height: 2.3rem; }
+.svc-spark { width: 100%; height: 100%; }
+/* the soft neon glow under the line (reference): a coloured drop shadow, in the card's tone */
+.svc-spark > .ch-svg {
+  filter: drop-shadow(0 .28rem .32rem color-mix(in srgb, var(--svc-tone, var(--accent)) 50%, transparent));
+  transition: filter .35s var(--ease-out);
+}
+.svc-trend[data-hover].is-hover .svc-spark > .ch-svg {
+  filter: drop-shadow(0 .3rem .42rem color-mix(in srgb, var(--svc-tone, var(--accent)) 75%, transparent));
+}
+
+/* ------------------------------------------------------------------ a KPI card points at its parts */
+.svc-grid[data-focus="beds"] .svc-row[data-k="beds"]::before,
+.svc-grid[data-focus="staff"] .svc-row[data-k="staff"]::before,
+.svc-grid[data-focus="wait"] .svc-row[data-k="wait"]::before { opacity: 1; }
+.svc-grid[data-focus="beds"] .svc-row[data-k="beds"],
+.svc-grid[data-focus="staff"] .svc-row[data-k="staff"],
+.svc-grid[data-focus="wait"] .svc-row[data-k="wait"] { color: var(--accent); }
+.svc-grid[data-focus="beds"] .svc-row[data-k="beds"] > svg,
+.svc-grid[data-focus="staff"] .svc-row[data-k="staff"] > svg,
+.svc-grid[data-focus="wait"] .svc-row[data-k="wait"] > svg { color: var(--accent); }
+.svc-grid[data-focus="beds"] .svc-row:not([data-k="beds"]),
+.svc-grid[data-focus="staff"] .svc-row:not([data-k="staff"]),
+.svc-grid[data-focus="wait"] .svc-row:not([data-k="wait"]) { opacity: .4; }
+/* « 2 au-dessus de 85 % »: those two lift, the others step back */
+.svc-grid[data-focus="high"] .svc-cell:not(.is-high) > .svc-dep { opacity: .38; }
+.svc-grid[data-focus="high"] .svc-cell.is-high > .svc-dep { transform: translateY(-.2rem); }
+.svc-grid[data-focus="high"] .svc-cell.is-high > .svc-dep::after { opacity: 1; }

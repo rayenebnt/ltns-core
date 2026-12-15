@@ -1,0 +1,245 @@
+/* Patients (src/pages/patients.js). Every class of this page starts with pat-.
+   Tokens only (style.css), rem units, no :hover ([data-hover].is-hover), animated properties:
+   transform / opacity / filter. */
+
+.pat {
+  --pat-row: 3.45rem;                 /* height of a table row */
+  --pat-cols: minmax(12.5rem, 1.65fr) minmax(7.6rem, 1fr) minmax(5rem, .62fr) minmax(11.5rem, 1.35fr) minmax(8rem, .9fr) minmax(5.6rem, .7fr) 2.15rem;
+  --avatar-cut: var(--surface);
+}
+
+/* ------------------------------------------------------------------ KPIs */
+.pat-kpis { margin-bottom: var(--gap); padding-top: 1.15rem; padding-bottom: 1.15rem; }
+.pat-kpi-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pat-kpi {
+  display: flex;
+  align-items: center;
+  gap: .95rem;
+  min-width: 0;
+  padding: .1rem 1.5rem;
+}
+.pat-kpi:first-child { padding-left: .1rem; }
+.pat-kpi + .pat-kpi { box-shadow: inset 1px 0 0 var(--line-2); }
+.pat-kpi .icon-dot { width: 2.75rem; height: 2.75rem; }
+.pat-kpi .icon-dot > svg { width: 1.15rem; height: 1.15rem; }
+.pat-kpi-body { min-width: 0; }
+.pat-kpi-label { display: block; font-size: .78rem; font-weight: 500; color: var(--ink-3); }
+.pat-kpi-row { display: flex; align-items: baseline; gap: .8rem; margin-top: .3rem; min-width: 0; }
+.pat-kpi-value {
+  font-size: 1.95rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -.04em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.pat-kpi-foot {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  min-width: 0;
+  font-size: .74rem;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.pat-kpi-foot b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.pat-kpi-foot .dot { margin-right: .05rem; }
+
+/* ------------------------------------------------------------------ toolbar */
+.pat-tools { display: flex; align-items: center; gap: .75rem; }
+.pat-seg .seg-btn { display: inline-flex; align-items: center; gap: .45rem; }
+.pat-seg-count {
+  display: inline-flex;
+  min-width: .5rem;
+  font-size: .7rem;
+  font-weight: 500;
+  color: var(--ink-4);
+  font-variant-numeric: tabular-nums;
+}
+.pat-seg .seg-btn.is-active .pat-seg-count { color: var(--ink-3); }
+.pat-search { width: 17rem; }
+.pat-search input { font-size: .82rem; }
+.pat-search.has-value input { padding-right: 1.6rem; }
+.pat-clear {
+  position: absolute;
+  right: .6rem;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 1.55rem;
+  height: 1.55rem;
+  margin-top: -.775rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--track);
+  color: var(--ink-3);
+  cursor: pointer;
+  opacity: 0;
+  transform: scale(.5);
+  pointer-events: none;
+  transition: opacity .2s var(--ease-out), transform .45s var(--spring-pop);
+}
+.pat-clear > svg { width: .78rem; height: .78rem; }
+.pat-search.has-value .pat-clear { opacity: 1; transform: scale(1); pointer-events: auto; }
+.pat-clear[data-hover].is-hover { color: var(--ink); }
+
+/* ------------------------------------------------------------------ table */
+.pat-table { margin-top: 1.15rem; }
+.pat-tr {
+  display: grid;
+  grid-template-columns: var(--pat-cols);
+  align-items: center;
+  column-gap: 1rem;
+  padding: 0 .7rem;
+}
+.pat-thead { height: 2.1rem; }
+.pat-th {
+  font-size: .7rem;
+  font-weight: 500;
+  letter-spacing: .01em;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.pat-tbody {
+  position: relative;
+  min-height: calc(10 * var(--pat-row)); /* ten rows: filtering never changes the card's height */
+}
+.pat-row {
+  position: relative;
+  isolation: isolate;
+  height: var(--pat-row);
+  cursor: pointer;
+  transition: transform .4s var(--ease-out);
+}
+.pat-row[hidden] { display: none; }
+.pat-row.is-leaving { z-index: 0; pointer-events: none; }
+/* hover / open / focus layer, and the hairline above each row */
+.pat-row::before,
+.pat-row::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+.pat-row::before {
+  inset: .12rem 0;
+  z-index: -1;
+  border-radius: .95rem;
+  background: var(--surface);
+  box-shadow: var(--shadow-chip);
+  opacity: 0;
+  transition: opacity .3s var(--ease-out);
+}
+.pat-row::after {
+  left: .7rem;
+  right: .7rem;
+  top: 0;
+  height: 1px;
+  background: var(--line);
+  transition: opacity .3s var(--ease-out);
+}
+.pat-row[data-hover].is-hover::before,
+.pat-row:has(.pat-act.is-open)::before { opacity: 1; }
+.pat-row[data-hover].is-hover::after,
+.pat-row:has(.pat-act.is-open)::after,
+.pat-row[data-hover].is-hover + .pat-row::after,
+.pat-row:has(.pat-act.is-open) + .pat-row::after { opacity: 0; }
+
+/* #/patients?focus=<id>: a soft accent background that pulses three times, then stays */
+.pat-row.is-focus::before {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 32%, transparent);
+  opacity: 1;
+  animation: pat-focus 1.6s var(--ease-in-out) 3;
+}
+.pat-row.is-focus::after,
+.pat-row.is-focus + .pat-row::after { opacity: 0; }
+@keyframes pat-focus { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+
+.pat-td { min-width: 0; font-size: .8rem; color: var(--ink-2); white-space: nowrap; }
+.pat-who { display: flex; align-items: center; gap: .75rem; }
+.pat-who-txt { min-width: 0; }
+.pat-who-txt b {
+  display: block;
+  font-size: .84rem;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pat-who-txt small { display: block; margin-top: .1rem; font-size: .7rem; color: var(--ink-3); }
+
+.pat-svc { display: flex; align-items: center; gap: .5rem; }
+.pat-svc > svg { flex: none; width: .95rem; height: .95rem; color: var(--ink-4); }
+.pat-svc > span { overflow: hidden; text-overflow: ellipsis; }
+
+.pat-room {
+  display: inline-flex;
+  align-items: center;
+  height: 1.45rem;
+  padding: 0 .55rem;
+  border-radius: .5rem;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: .72rem;
+  font-weight: 600;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.pat-doc { display: flex; align-items: center; gap: .55rem; }
+.pat-doc-name { overflow: hidden; text-overflow: ellipsis; }
+
+.pat-adm b { display: block; font-weight: 550; color: var(--ink-2); }
+.pat-adm small { display: block; margin-top: .08rem; font-size: .68rem; color: var(--ink-4); font-variant-numeric: tabular-nums; }
+
+.pat-act-cell { display: flex; justify-content: flex-end; }
+.pat-act { width: 1.9rem; height: 1.9rem; box-shadow: none; background: transparent; }
+.pat-act > svg { width: .9rem; height: .9rem; }
+.pat-row[data-hover].is-hover .pat-act,
+.pat-act.is-open { background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); }
+
+/* search matches */
+.pat-hl {
+  margin: 0 -.04em;
+  padding: 0 .04em;
+  border-radius: .22rem;
+  background: color-mix(in oklab, var(--accent) 18%, transparent);
+  color: inherit;
+}
+
+/* empty state (inside the ten-row body) */
+.pat-empty {
+  position: absolute;
+  inset: .5rem 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-card);
+  border: 1px dashed var(--line-2);
+  background: var(--glass-soft);
+  text-align: center;
+}
+.pat-empty[hidden] { display: none; }
+.pat-empty-icon { width: 3rem; height: 3rem; color: var(--accent); }
+.pat-empty-icon > svg { width: 1.3rem; height: 1.3rem; }
+.pat-empty-title { margin: 1.1rem 0 0; font-size: 1.05rem; font-weight: 600; letter-spacing: -.02em; color: var(--ink); }
+.pat-empty-text { margin: .4rem 0 0; font-size: .8rem; color: var(--ink-3); }
+.pat-empty .btn { margin-top: 1.3rem; }
+
+/* footer */
+.pat-tfoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: .55rem;
+  padding: .85rem .7rem 0;
+  box-shadow: inset 0 1px 0 var(--line);
+}
+.pat-tfoot-count { font-size: .76rem; color: var(--ink-3); }
+.pat-tfoot-count b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.pat-pager { display: flex; gap: .4rem; }
+.pat-page { width: 1.95rem; height: 1.95rem; }
+.pat-page > svg { width: .9rem; height: .9rem; }
