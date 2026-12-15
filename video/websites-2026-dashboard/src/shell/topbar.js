@@ -26,7 +26,9 @@ export function createTopbar({ onSearch, onBell, onProfile }) {
   // ---- clock
   const date = h('span.tb-date');
   const clockTime = h('span.tb-time.num');
-  const clock = h('div.tb-clock', h('span.dot.ok'), date, clockTime);
+  // the « concept » mention rides with the clock (it glides with it when the breadcrumb changes width)
+  const credit = h('span.credit', 'Concept fictif · LTNS°');
+  const clock = h('div.tb-clock', h('span.dot.ok'), date, clockTime, credit);
   let lastMinute = -1;
   const tickClock = () => {
     const now = vigieNow();
@@ -121,5 +123,6 @@ export function createTopbar({ onSearch, onBell, onProfile }) {
     search,
     bell,
     profile,
+    credit,
   };
 }

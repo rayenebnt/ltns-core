@@ -39,7 +39,6 @@ export async function boot({ tour = null } = {}) {
   // ---- frame
   const outlet = h('main.main', { 'data-scroller': '', 'aria-live': 'off' });
   const overlays = h('div.overlays');
-  const credit = h('div.credit', 'Concept fictif · données imaginaires · LTNS°');
   const notice = h('div.small-notice', h('div.small-card', logoGlyph(), h('p', 'Vigie se regarde sur un ordinateur.')));
 
   let api = null;
@@ -55,7 +54,8 @@ export async function boot({ tour = null } = {}) {
     onBell: (btn) => menus.notifications(btn),
     onProfile: (btn) => menus.profile(btn),
   });
-  app.append(h('div.bg', { 'aria-hidden': 'true' }), outlet, topbar.el, sidebar.el, credit);
+  const credit = topbar.credit; // « Concept fictif · LTNS° », in the top bar after the clock
+  app.append(h('div.bg', { 'aria-hidden': 'true' }), outlet, topbar.el, sidebar.el);
   document.body.append(overlays, notice);
 
   initTheme(query.get('theme'), () => sidebar.themeButton);

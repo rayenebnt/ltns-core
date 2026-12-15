@@ -767,7 +767,7 @@ export default {
 
     /* ---- Équipe de garde */
     const team = h('section.card.dash-team', { 'data-order': 6 },
-      h('div.card-head', h('h2.card-title', 'Équipe de garde'), h('span.status.ok.is-sm', `${int(ON_CALL_READY)} prêts`)),
+      h('div.card-head', h('h2.card-title', 'Équipe de garde'), h('span.status.ok.is-sm', `${int(ON_CALL_READY)} de garde`)),
       h('div.dash-team-list', { 'data-cascade': '' }, ON_CALL.map((o) => {
         const p = o.provider;
         const st = STATUS[p.status];

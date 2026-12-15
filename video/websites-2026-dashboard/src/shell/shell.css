@@ -647,19 +647,15 @@
 .vshield.is-on { display: block; }
 .is-touring, .is-touring * { cursor: none !important; }
 
-/* ------------------------------------------------------------------ credit and small screens */
+/* ------------------------------------------------------------------ credit (in the top bar) and small screens */
 .credit {
-  position: fixed;
-  z-index: 9;
-  left: var(--main-left);
-  bottom: .55rem;
-  padding: .26rem .7rem;
+  margin-left: .95rem;
+  padding: .2rem .62rem;
   border-radius: 999px;
-  background: var(--glass-soft);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
   border: 1px solid var(--glass-border);
-  font-size: .68rem;
+  background: var(--glass-soft);
+  font-size: .66rem;
+  font-weight: 500;
   letter-spacing: .01em;
   color: var(--ink-3);
   pointer-events: none;

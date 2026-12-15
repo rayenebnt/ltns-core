@@ -64,10 +64,10 @@ export const PATIENT_STATUS = {
  * shift: { start, end } or null (« Hors planning aujourd’hui »); onDuty: « de garde » (5 of 7).
  */
 export const PROVIDERS = [
-  { id: 'rousseau', name: 'Dr Clara Rousseau', firstName: 'Clara', lastName: 'Rousseau', role: 'Anatomopathologiste', department: 'Anatomopathologie', departmentId: 'anatomopathologie', status: 'disponible', rating: 4.9, patientsToday: 12, years: 14, shift: { start: '07:00', end: '15:00' }, location: 'Laboratoire d’anatomopathologie' },
+  { id: 'rousseau', name: 'Dr Clara Rousseau', firstName: 'Clara', lastName: 'Rousseau', role: 'Anatomopathologiste', department: 'Anatomopathologie', departmentId: 'anatomopathologie', status: 'disponible', rating: 4.9, patientsToday: 12, years: 14, shift: { start: '12:00', end: '20:00' }, location: 'Laboratoire d’anatomopathologie' },
   { id: 'lambert', name: 'Dr Hugo Lambert', firstName: 'Hugo', lastName: 'Lambert', role: 'Chirurgien orthopédiste', department: 'Orthopédie', departmentId: 'orthopedie', status: 'absent', rating: 4.7, patientsToday: 0, years: 9, shift: null, location: 'Bloc 2' },
-  { id: 'fontaine', name: 'Dr Léa Fontaine', firstName: 'Léa', lastName: 'Fontaine', role: 'Cardiologue', department: 'Cardiologie', departmentId: 'cardiologie', status: 'bloc', rating: 4.95, patientsToday: 18, years: 21, shift: { start: '08:00', end: '16:00' }, location: 'Salle de cathé 2' },
-  { id: 'benali', name: 'Dr Nadia Benali', firstName: 'Nadia', lastName: 'Benali', role: 'Neurologue', department: 'Neurologie', departmentId: 'neurologie', status: 'disponible', rating: 4.85, patientsToday: 9, years: 11, shift: { start: '09:00', end: '17:00' }, location: 'UNV' },
+  { id: 'fontaine', name: 'Dr Léa Fontaine', firstName: 'Léa', lastName: 'Fontaine', role: 'Cardiologue', department: 'Cardiologie', departmentId: 'cardiologie', status: 'bloc', rating: 4.95, patientsToday: 18, years: 21, shift: { start: '08:00', end: '20:00' }, location: 'Salle de cathé 2' },
+  { id: 'benali', name: 'Dr Nadia Benali', firstName: 'Nadia', lastName: 'Benali', role: 'Neurologue', department: 'Neurologie', departmentId: 'neurologie', status: 'disponible', rating: 4.85, patientsToday: 9, years: 11, shift: { start: '13:00', end: '21:00' }, location: 'UNV' },
   { id: 'girard', name: 'Dr Thomas Girard', firstName: 'Thomas', lastName: 'Girard', role: 'Pédiatre', department: 'Pédiatrie', departmentId: 'pediatrie', status: 'pause', rating: 4.8, patientsToday: 15, years: 7, shift: { start: '07:00', end: '19:00' }, location: 'Néonatalogie' },
   { id: 'haddad', name: 'Dr Karim Haddad', firstName: 'Karim', lastName: 'Haddad', role: 'Urgentiste', department: 'Urgences', departmentId: 'urgences', status: 'disponible', rating: 4.75, patientsToday: 23, years: 12, shift: { start: '14:00', end: '22:00' }, location: 'Déchocage' },
   { id: 'marchand', name: 'Dr Élise Marchand', firstName: 'Élise', lastName: 'Marchand', role: 'Oncologue', department: 'Oncologie', departmentId: 'oncologie', status: 'conge', statusNote: 'jusqu’au 23 nov.', rating: 4.9, patientsToday: 0, years: 16, shift: null, location: 'Hôpital de jour' },
@@ -102,7 +102,8 @@ export const PROVIDER_CHIPS = [
 ].map((c) => ({ ...c, count: c.id === 'all' ? PROVIDERS.length : PROVIDERS.filter((p) => p.departmentId === c.id).length }));
 
 /**
- * Dashboard « Équipe de garde » (4 rows, chip « 4 prêts »): provider id + where they are now.
+ * Dashboard « Équipe de garde » (5 rows, chip « 5 de garde », like the directory's « 5 de garde en ce
+ * moment »): provider id + where they are now. Every shift above contains the fictional now (17:41).
  * The status shown is the provider's status above (Fontaine « Au bloc » in the cath lab, Benali
  * « Disponible » at the UNV), so the dashboard and the directory always agree.
  */
@@ -111,8 +112,9 @@ export const ON_CALL = [
   { id: 'haddad', place: 'Déchocage' },
   { id: 'benali', place: 'UNV' },
   { id: 'girard', place: 'Néonatalogie' },
+  { id: 'rousseau', place: 'Laboratoire' },
 ].map((r) => ({ ...r, provider: providerById(r.id), subtitle: `${providerById(r.id).role} · ${r.place}` }));
-export const ON_CALL_READY = ON_CALL.length; // « 4 prêts »
+export const ON_CALL_READY = ON_CALL.length; // « 5 de garde »
 
 /** Night team (relève de 19:00): avatars only. */
 export const NIGHT_TEAM = [
