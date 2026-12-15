@@ -207,3 +207,22 @@ export function pageHead({ eyebrow, title = '', em, after, sub, actions, aside, 
       sub ? h('p.page-sub', sub) : null),
     aside || (actions ? h('div.page-actions', actions) : null));
 }
+
+/**
+ * Text with the two characters Inter's latin subset lacks, drawn with Inter itself:
+ * « 3ᵉ étage » → 3<sup class="ord">e</sup> étage, « SpO₂ » → SpO<sub class="sub">2</sub>.
+ * Use it for any visible string that may hold ᵉ or ₂ (department locations, report titles, vitals):
+ *   h('p.svc-loc', rich(d.location))
+ */
+export function rich(text) {
+  const out = [];
+  let last = 0;
+  String(text).replace(/[ᵉ₂]/g, (ch, i, s) => {
+    if (i > last) out.push(s.slice(last, i));
+    out.push(ch === 'ᵉ' ? h('sup.ord', 'e') : h('sub.sub', '2'));
+    last = i + 1;
+    return ch;
+  });
+  if (last < String(text).length) out.push(String(text).slice(last));
+  return out;
+}

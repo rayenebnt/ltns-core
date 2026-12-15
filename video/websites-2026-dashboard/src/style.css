@@ -597,6 +597,7 @@ svg { flex: none; }
 .status.warn { --tone: var(--warn); --tone-soft: var(--warn-soft); --tone-ink: var(--warn-ink); }
 .status.danger { --tone: var(--danger); --tone-soft: var(--danger-soft); --tone-ink: var(--danger); }
 .status.info { --tone: var(--info); --tone-soft: var(--info-soft); --tone-ink: var(--info); }
+.status.accent { --tone: var(--accent); --tone-soft: var(--accent-soft); --tone-ink: var(--accent); }
 .status.rose { --tone: var(--rose); --tone-soft: var(--rose-soft); --tone-ink: var(--rose); }
 .status.grey { --tone: var(--grey); --tone-soft: var(--grey-soft); --tone-ink: var(--ink-3); }
 .status.is-white { background: var(--surface); color: var(--ink-2); box-shadow: var(--shadow-chip); }
@@ -621,6 +622,7 @@ svg { flex: none; }
 .dot { display: inline-block; flex: none; width: .45rem; height: .45rem; border-radius: 50%; background: var(--tone, var(--ok)); }
 .dot.ok { --tone: var(--ok); } .dot.warn { --tone: var(--warn); } .dot.danger { --tone: var(--danger); }
 .dot.info { --tone: var(--info); } .dot.rose { --tone: var(--rose); } .dot.grey { --tone: var(--grey); }
+.dot.accent { --tone: var(--accent); } .dot.live { --tone: var(--live); }
 
 .tag {
   display: inline-flex;
@@ -816,3 +818,7 @@ svg { flex: none; }
 @keyframes rv-ch { from { opacity: 0; filter: blur(8px); translate: -.25em 0; } }
 @keyframes rv-card { from { opacity: 0; filter: blur(6px); scale: .965; } }
 @keyframes rv-item { from { opacity: 0; filter: blur(4px); translate: 0 .4rem; } }
+
+/* rich() in ui/dom.js: the ordinal « e » of « 3ᵉ » and the « 2 » of « SpO₂ », in Inter */
+sup.ord { font-size: .66em; line-height: 0; vertical-align: .42em; margin-left: .02em; letter-spacing: 0; }
+sub.sub { font-size: .66em; line-height: 0; vertical-align: -.18em; margin-left: .02em; letter-spacing: 0; }

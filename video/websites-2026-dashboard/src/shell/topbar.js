@@ -42,7 +42,7 @@ export function createTopbar({ onSearch, onBell, onProfile }) {
   // ---- right side
   const search = h('button.tb-search', { type: 'button', 'data-hover': '', 'aria-label': 'Rechercher', onClick: () => onSearch() },
     icon(Search, { size: 1.05, stroke: 1.9 }),
-    h('span.tb-search-text', 'Rechercher un patient, un médecin, une action…'),
+    h('span.tb-search-text', 'Rechercher un patient, un soignant…'),
     h('span.kbd', isMac() ? '⌘K' : 'Ctrl K'));
   const bellBadge = h('span.badge.tb-bell-badge', '3');
   const bell = h('button.tb-bell', { type: 'button', 'data-hover': '', 'aria-label': 'Notifications', onClick: (e) => onBell(e.currentTarget) },

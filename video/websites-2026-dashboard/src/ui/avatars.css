@@ -21,7 +21,7 @@
   object-fit: cover;
   -webkit-user-select: none;
   user-select: none;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+  box-shadow: inset 0 0 0 1px var(--glass-border, rgba(255, 255, 255, 0.4));
 }
 .av.has-ring .av-img {
   position: absolute;
@@ -91,8 +91,9 @@
 .av-ini--danger { background: var(--danger-soft, #fce2e3); color: var(--danger, #e5484d); }
 .av-ini--rose { background: var(--rose-soft, #fbe2ec); color: var(--rose, #e2477f); }
 .av-ini--grey { background: var(--grey-soft, #ecedf4); color: var(--ink-3, #7a80a3); }
+/* on the navy monitor card: a frosted disc in the « on navy » ink */
 .av-ini--glass {
-  background: rgba(255, 255, 255, 0.1);
-  color: rgba(255, 255, 255, 0.92);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  background: color-mix(in srgb, var(--on-navy, #fff) 10%, transparent);
+  color: color-mix(in srgb, var(--on-navy, #fff) 92%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--on-navy, #fff) 14%, transparent);
 }
