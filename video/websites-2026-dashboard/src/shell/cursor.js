@@ -9,7 +9,7 @@
 //   await cursor.scroll({ by | to, duration })  eased scroll of the page (or { el })
 //   await cursor.type('texte', { into })        types into the focused field (input events)
 //   cursor.key('ArrowDown')                     a keydown + keyup on the focused element
-//   cursor.hide()
+//   cursor.hide()                               (also cancels a move, press, scroll or typing in flight)
 //
 // The shield (shield.on(onInterrupt) / shield.off()) covers the page during the tour: it hides the
 // system cursor and turns any real click, key, wheel or touch into onInterrupt(kind) (and nothing else).
@@ -25,6 +25,7 @@ let visible = false;
 let over = null;
 let pressed = false;
 let moveToken = 0;
+let gen = 0; // bumped by cancel(): a press, scroll or typing in flight stops where it is
 let scroller = null;
 
 function draw() {
@@ -161,6 +162,7 @@ function tween(duration, step) {
 export async function moveTo(t, opts = {}) {
   const token = ++moveToken;
   const p = await pointOf(t, opts);
+  if (token !== moveToken) return;
   const from = { ...pos };
   const dx = p.x - from.x;
   const dy = p.y - from.y;
@@ -198,7 +200,9 @@ const focusable = 'input:not([type=checkbox]):not([type=radio]), textarea, selec
 
 /** Press, ripple and click on what is under the cursor (after moving to `t` when given). */
 export async function click(t, opts = {}) {
+  const g = gen;
   if (t != null) await moveTo(t, opts);
+  if (g !== gen) return;
   const target = under();
   pressed = true;
   el.classList.add('is-press');
@@ -208,6 +212,7 @@ export async function click(t, opts = {}) {
   const field = target.closest && target.closest(focusable);
   if (field) field.focus({ preventScroll: true });
   await wait(opts.hold ?? 110);
+  if (g !== gen) return; // cancelled while pressed: no release, no click
   pressed = false;
   const upTarget = under();
   fire(upTarget, 'pointerup', { buttons: 0 });
@@ -237,9 +242,11 @@ export async function scroll({ by = null, to = null, el: sc = null, duration = n
   const dest = clamp(to != null ? to : from + (by || 0), 0, max);
   const d = Math.abs(dest - from);
   if (d < 1) return;
+  const g = gen;
   await tween(duration ?? clamp(380 + d * 0.5, 450, 1200), (k) => {
-    box.scrollTop = from + (dest - from) * minJerk(k);
+    if (g === gen) box.scrollTop = from + (dest - from) * minJerk(k);
   });
+  if (g !== gen) return;
   if (visible) dispatchMove();
   refreshHover();
 }
@@ -250,7 +257,9 @@ export async function type(text, { into = null, delay = 55 } = {}) {
   if (field && !field.matches('input, textarea')) field = field.querySelector('input, textarea');
   if (!field) throw new Error('cursor.type: no field');
   if (document.activeElement !== field) field.focus({ preventScroll: true });
+  const g = gen;
   for (const ch of text) {
+    if (g !== gen) return;
     const v = field.value + ch;
     field.value = v;
     field.dispatchEvent(new InputEvent('input', { bubbles: true, data: ch, inputType: 'insertText' }));
@@ -278,7 +287,16 @@ export async function show({ x = null, y = null } = {}) {
   await wait(220);
 }
 
+/** Stop whatever the cursor is doing (a move, a press, a scroll, typing): nothing in flight acts later. */
+export function cancel() {
+  gen++;
+  moveToken++;
+  pressed = false;
+  if (el) el.classList.remove('is-press');
+}
+
 export function hide() {
+  cancel();
   visible = false;
   el.classList.remove('is-on');
   if (!shieldEl.classList.contains('is-on')) setSyntheticHover(false);
@@ -294,7 +312,7 @@ export function place(x, y) {
 }
 
 export const cursor = {
-  show, hide, moveTo, click, hover, scroll, type, key, place, wait,
+  show, hide, cancel, moveTo, click, hover, scroll, type, key, place, wait,
   get x() { return pos.x; },
   get y() { return pos.y; },
   get visible() { return visible; },
