@@ -1,3 +1,5 @@
+// Vigie: a fictional hospital dashboard (concept by LTNS°, « Les sites internet en 2026 »).
 import './style.css';
-import { PAGES } from './pages/index.js';
-document.getElementById('app').textContent = `Vigie : ${PAGES.length} page(s)`;
+import { boot } from './shell/app.js';
+
+boot();

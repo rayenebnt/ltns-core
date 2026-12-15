@@ -6,6 +6,8 @@
 //                                   src/pages/equipe.js, is replaced by src/pages/_stub.js
 //                                   (a page can be built alone while another one is half-written).
 // node build.mjs --watch         -> rebuilds on every change in src/.
+// LAB=1 node build.mjs           -> the UI test bench instead: src/lab/lab.js + src/lab/lab.html -> dist/lab.html
+//                                   (every chart, odometer and avatar on glass cards, light and dark).
 import { build, context } from 'esbuild';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { watch } from 'node:fs';
@@ -15,8 +17,10 @@ import { fontFaces, FONT_NOTICE } from './tools/fonts.mjs';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const src = (p) => path.join(root, 'src', p);
-const out = path.join(root, 'dist', process.env.OUT || 'vigie.html');
+const LAB = !!process.env.LAB;
+const out = path.join(root, 'dist', process.env.OUT || (LAB ? 'lab.html' : 'vigie.html'));
 const ONLY = process.env.ONLY || '';
+const page = LAB ? src('lab/lab.html') : src('index.html');
 
 const onlyPage = {
   name: 'only-page',
@@ -33,7 +37,7 @@ const onlyPage = {
 };
 
 const esbuildOptions = {
-  entryPoints: { app: src('main.js') },
+  entryPoints: { app: LAB ? src('lab/lab.js') : src('main.js') },
   bundle: true,
   minify: true,
   format: 'iife',
@@ -50,7 +54,7 @@ async function assemble(result) {
   const pick = (ext) => result.outputFiles.filter((f) => f.path.endsWith(ext)).map((f) => f.text).join('\n');
   const css = FONT_NOTICE + (await fontFaces(src('fonts'))) + pick('.css');
   const js = pick('.js').replace(/<\/script/gi, '<\\/script');
-  let html = await readFile(src('index.html'), 'utf8');
+  let html = await readFile(page, 'utf8');
   html = html
     .replace('<!--@STYLE@-->', () => `<style>${css.replace(/<\/style/gi, '<\\/style')}</style>`)
     .replace('<!--@SCRIPT@-->', () => `<script>${js}</script>`);
@@ -59,7 +63,7 @@ async function assemble(result) {
   return html.length;
 }
 
-const label = path.relative(root, out) + (ONLY ? `  (ONLY=${ONLY})` : '');
+const label = path.relative(root, out) + (ONLY ? `  (ONLY=${ONLY})` : '') + (LAB ? '  (LAB)' : '');
 if (process.argv.includes('--watch')) {
   const ctx = await context({
     ...esbuildOptions,
@@ -77,7 +81,7 @@ if (process.argv.includes('--watch')) {
   await ctx.watch();
   // index.html and the fonts are read outside the JS graph: watch them as well
   let timer = 0;
-  for (const f of ['index.html', 'fonts']) {
+  for (const f of [LAB ? 'lab/lab.html' : 'index.html', 'fonts']) {
     watch(src(f), () => {
       clearTimeout(timer);
       timer = setTimeout(() => ctx.rebuild().catch((e) => console.error(e.message)), 100);

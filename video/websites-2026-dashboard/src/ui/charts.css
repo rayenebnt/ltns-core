@@ -1,0 +1,486 @@
+/* Charts (src/ui/charts.js). Colours come from the theme variables; the hex values are fallbacks
+   (light theme) used only when a variable is missing. Zero state = .is-zero on the chart root. */
+.ch {
+  --ch-dot: var(--chart-dot, #fff); /* marker fill (white in light, deep navy in dark) */
+  --ch-tip-bg: var(--tip-bg, var(--glass-strong, rgba(255, 255, 255, 0.86)));
+  --ch-tip-border: var(--tip-border, var(--glass-border, rgba(255, 255, 255, 0.75)));
+  --ch-grid: var(--chart-grid, var(--line, rgba(22, 28, 80, 0.07)));
+  --ch-label: var(--chart-label, var(--ink-4, #a9aecb));
+  --ch-track: var(--track, rgba(22, 28, 80, 0.06));
+  --ch-ease: var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  position: relative;
+  box-sizing: border-box;
+}
+[data-theme='dark'] .ch {
+  --ch-dot: var(--chart-dot, #10143a);
+  --ch-tip-bg: var(--tip-bg, var(--glass-strong, rgba(24, 29, 78, 0.88)));
+  --ch-tip-border: var(--tip-border, var(--glass-border, rgba(255, 255, 255, 0.09)));
+  --ch-grid: var(--chart-grid, var(--line, rgba(255, 255, 255, 0.07)));
+  --ch-label: var(--chart-label, var(--ink-4, #5e6591));
+  --ch-track: var(--track, rgba(255, 255, 255, 0.07));
+}
+
+.ch-svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.ch-line {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ch.is-zero .ch-line,
+.ch.is-zero .ch-area,
+.ch.is-zero .ch-dot,
+.ch.is-zero .ch-spark-dot {
+  opacity: 0;
+}
+
+/* ---- sparkArea ---- */
+.ch-spark {
+  width: 100%;
+  height: 3.2rem;
+}
+.ch-spark-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* ---- lineChart / areaChart ---- */
+.ch-xy {
+  width: 100%;
+  height: 14rem;
+  touch-action: none;
+}
+.ch-grid line {
+  stroke: var(--ch-grid);
+  stroke-width: 1px;
+  stroke-dasharray: 2 5;
+}
+.ch-guide {
+  stroke: var(--ink-4, #a9aecb);
+  stroke-width: 1px;
+  stroke-dasharray: 3 4;
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.22s var(--ch-ease);
+}
+.ch-xy.is-hovering .ch-guide {
+  opacity: 0.9;
+}
+.ch-dot {
+  fill: var(--ch-dot);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.3s var(--ch-ease), opacity 0.2s ease;
+}
+.ch-dot.is-on {
+  transform: scale(1.6);
+}
+.ch-hover-dots .ch-dot {
+  opacity: 0;
+}
+.ch-hover-dots .ch-dot.is-on {
+  opacity: 1;
+}
+.ch-yl,
+.ch-xl {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  font-size: 0.68rem;
+  line-height: 1;
+  color: var(--ch-label);
+  font-variant-numeric: tabular-nums;
+}
+.ch-yl span {
+  position: absolute;
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+.ch-xl span {
+  position: absolute;
+  bottom: 0.3rem;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  transition: opacity 0.3s ease;
+}
+
+/* glass tooltip (xy charts, heatmap) */
+.ch-tip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 5;
+  min-width: 7.6rem;
+  padding: 0.55rem 0.7rem 0.6rem;
+  border: 1px solid var(--ch-tip-border);
+  border-radius: 0.85rem;
+  background: var(--ch-tip-bg);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+  box-shadow: 0 1px 2px rgba(22, 28, 80, 0.06), 0 0.7rem 1.6rem -0.6rem rgba(30, 36, 110, 0.32);
+  color: var(--ink-2, #3a4062);
+  font-size: 0.72rem;
+  line-height: 1.25;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.16s ease, transform 0.24s var(--ch-ease);
+}
+.ch-tip.is-on {
+  opacity: 1;
+}
+.ch-tip-t {
+  margin-bottom: 0.32rem;
+  color: var(--ink, #0d1230);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+.ch-tip-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  line-height: 1.55;
+}
+.ch-tip-row i {
+  flex: none;
+  width: 0.46rem;
+  height: 0.46rem;
+  border-radius: 50%;
+}
+.ch-tip-row span {
+  flex: 1;
+  color: var(--ink-3, #7a80a3);
+}
+.ch-tip-row b {
+  margin-left: 0.6rem;
+  color: var(--ink, #0d1230);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- miniBars ---- */
+.ch-mbars {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  width: 5.4rem;
+  height: 3.3rem;
+}
+.ch-mb-col {
+  display: flex;
+  flex: 0 0 var(--bar-w, 0.46rem);
+  align-items: flex-end;
+}
+.ch-mb {
+  display: block;
+  width: 100%;
+  border-radius: 999rem;
+  transform-origin: 50% 100%;
+}
+.ch-mbars.is-zero .ch-mb {
+  transform: scaleY(0);
+}
+
+/* ---- barcode ---- */
+.ch-barcode {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  width: 7.4rem;
+  height: 3.6rem;
+}
+.ch-bc {
+  display: flex;
+  flex: 0 0 var(--bar-w, 0.16rem);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.14rem;
+}
+.ch-bc-up,
+.ch-bc-dn {
+  display: block;
+  width: 100%;
+  height: calc(var(--v) * (50% - 0.07rem));
+  border-radius: 999rem;
+  background: color-mix(in oklab, var(--chart-3, #9da4fa) 58%, transparent);
+}
+.ch-bc-up {
+  transform-origin: 50% 100%;
+}
+.ch-bc-dn {
+  transform-origin: 50% 0;
+}
+.ch-bc.is-deep .ch-bc-up,
+.ch-bc.is-deep .ch-bc-dn {
+  background: var(--chart-1, #2b37d1);
+}
+.ch-barcode.is-zero .ch-bc-up,
+.ch-barcode.is-zero .ch-bc-dn {
+  transform: scaleY(0);
+}
+
+/* ---- centre slot (radialBars, donut, ringGauge) ---- */
+.ch-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* ---- radialBars ---- */
+.ch-radial {
+  width: 100%;
+  aspect-ratio: 200 / 172;
+}
+.ch-radial .ch-center {
+  inset: 16.28% 18% 0;
+}
+.ch-rb-track,
+.ch-rb-fill {
+  stroke-linecap: round;
+}
+.ch-rb-track {
+  opacity: 0.72;
+}
+.ch-rb-fill {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.ch-rb-fill.is-off,
+.ch-radial.is-zero .ch-rb-fill {
+  opacity: 0;
+}
+
+/* ---- donut ---- */
+.ch-donut {
+  width: 100%;
+  aspect-ratio: 1;
+}
+.ch-dn-sweep {
+  fill: none;
+  stroke: #fff; /* mask luminance, not a colour of the page */
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 0;
+}
+.ch-donut.is-zero .ch-dn-sweep {
+  stroke-dashoffset: 1;
+}
+.ch-dn-seg {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  transition: transform 0.35s var(--ch-ease), opacity 0.3s ease;
+}
+.ch-dn-seg.is-on {
+  transform: scale(1.045);
+}
+.ch-donut.has-on .ch-dn-seg:not(.is-on) {
+  opacity: 0.38;
+}
+
+/* ---- ringGauge ---- */
+.ch-ring {
+  width: 100%;
+  aspect-ratio: 1;
+}
+.ch-ring-track,
+.ch-ring-fill {
+  fill: none;
+}
+.ch-ring-fill {
+  stroke-linecap: round;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: var(--off, 0);
+}
+.ch-ring.is-zero .ch-ring-fill {
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+
+/* ---- hBars ---- */
+.ch-hbars {
+  display: grid;
+  gap: 0.8rem;
+}
+.ch-hb {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  row-gap: 0.38rem;
+}
+.ch-hb-label {
+  color: var(--ink-2, #3a4062);
+  font-size: 0.78rem;
+}
+.ch-hb-value {
+  color: var(--ink, #0d1230);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.ch-hb-track {
+  position: relative;
+  grid-column: 1 / -1;
+  height: 0.5rem;
+  border-radius: 999rem;
+  background: var(--accent-soft, #e7e9ff);
+  overflow: hidden;
+}
+.ch-hb-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 999rem;
+  background: linear-gradient(90deg, var(--chart-1, #2b37d1), var(--chart-2, #5a63ee));
+  transform-origin: 0 50%;
+}
+.ch-hbars.is-zero .ch-hb-fill {
+  clip-path: inset(0 100% 0 0 round 999rem);
+}
+
+/* ---- heatmap ---- */
+.ch-heat {
+  display: grid;
+  grid-template-columns: auto repeat(var(--cols, 12), minmax(0, 1fr));
+  align-items: center;
+  gap: 0.28rem;
+}
+.ch-heat-cell {
+  position: relative;
+  height: 1.3rem;
+  border-radius: 0.36rem;
+  transition: transform 0.22s var(--ch-ease);
+}
+/* the hover ring and lift shadow live on a pseudo-element that only fades (no box-shadow animation) */
+.ch-heat-cell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 2px var(--ch-dot), 0 0.4rem 0.9rem -0.3rem rgba(30, 36, 110, 0.45);
+  opacity: 0;
+  transition: opacity 0.22s ease;
+  pointer-events: none;
+}
+.ch-heat-cell.is-on {
+  z-index: 1;
+  transform: scale(1.14);
+}
+.ch-heat-cell.is-on::after {
+  opacity: 1;
+}
+.ch-heat-rl {
+  padding-right: 0.3rem;
+  color: var(--ink-3, #7a80a3);
+  font-size: 0.68rem;
+}
+.ch-heat-cl {
+  color: var(--ch-label);
+  font-size: 0.6rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.ch-heat.is-zero .ch-heat-cell {
+  opacity: 0;
+}
+
+/* ---- stars ---- */
+.ch-stars {
+  display: inline-flex;
+  gap: 0.16em;
+  font-size: var(--size, 0.82rem);
+  line-height: 1;
+  vertical-align: -0.12em;
+}
+.ch-star {
+  position: relative;
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+}
+.ch-star svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.ch-star-bg {
+  fill: color-mix(in oklab, var(--grey, #a3a8c3) 38%, transparent);
+}
+.ch-star-fg {
+  clip-path: inset(0 var(--cut, 0%) 0 0);
+  transform-origin: 50% 55%;
+}
+.ch-stars.is-zero .ch-star-fg {
+  opacity: 0;
+}
+
+/* ---- progress ---- */
+.ch-prog {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 1.1rem;
+}
+.ch-prog-track {
+  position: relative;
+  width: 100%;
+  height: 0.36rem;
+  border-radius: 999rem;
+  background: var(--ch-track);
+}
+.ch-prog-plan,
+.ch-prog-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 999rem;
+}
+.ch-prog-plan {
+  background: color-mix(in oklab, var(--accent, #3442e0) 16%, transparent);
+}
+.ch-prog-fill {
+  background: linear-gradient(90deg, var(--chart-1, #2b37d1), var(--accent, #3442e0));
+}
+.ch-prog.is-off .ch-prog-track {
+  height: 0.5rem;
+  background: radial-gradient(circle, color-mix(in oklab, var(--ink-4, #a9aecb) 85%, transparent) 0 0.07rem, transparent 0.09rem) 0 50% / 0.4rem 0.5rem repeat-x;
+}
+.ch-prog-now {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0.14rem;
+  border-radius: 999rem;
+  background: var(--ink, #0d1230);
+  transform: translate(-50%, 0);
+}
+.ch-prog-now::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -0.14rem;
+  width: 0.44rem;
+  height: 0.44rem;
+  border-radius: 50%;
+  background: var(--ink, #0d1230);
+  box-shadow: 0 0 0 0.12rem var(--ch-dot);
+  transform: translateX(-50%);
+}
+.ch-prog.is-zero .ch-prog-fill {
+  clip-path: inset(0 100% 0 0 round 999rem);
+}
+.ch-prog.is-zero .ch-prog-plan,
+.ch-prog.is-zero .ch-prog-now {
+  opacity: 0;
+}

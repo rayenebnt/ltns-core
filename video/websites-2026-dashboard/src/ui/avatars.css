@@ -1,0 +1,98 @@
+/* Avatars (src/ui/avatars.js). --av-size is set inline (rem). */
+.av {
+  --av-status: var(--grey, #a3a8c3);
+  --av-cut: var(--avatar-cut, #fff); /* the ring around the status dot = the card surface */
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: var(--av-size, 2.5rem);
+  height: var(--av-size, 2.5rem);
+  border-radius: 50%;
+  vertical-align: middle;
+}
+[data-theme='dark'] .av {
+  --av-cut: var(--avatar-cut, #1a1f52);
+}
+.av-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  -webkit-user-select: none;
+  user-select: none;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+}
+.av.has-ring .av-img {
+  position: absolute;
+  left: 9%;
+  top: 9%;
+  width: 82%;
+  height: 82%;
+}
+.av-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.av-ring path {
+  fill: none;
+  stroke: var(--av-status);
+  stroke-width: 3.6;
+  stroke-linecap: round;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 0;
+}
+.av-dot {
+  position: absolute;
+  left: 85.4%;
+  top: 85.4%;
+  width: 22%;
+  height: 22%;
+  margin: -11% 0 0 -11%;
+  border-radius: 50%;
+  background: var(--av-status);
+  box-shadow: 0 0 0 calc(var(--av-size, 2.5rem) * 0.045) var(--av-cut);
+}
+.av.has-ring .av-dot {
+  left: 83.9%;
+  top: 83.9%;
+  width: 20%;
+  height: 20%;
+  margin: -10% 0 0 -10%;
+}
+.av.is-zero .av-ring path {
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+.av.is-zero .av-dot {
+  transform: scale(0);
+}
+
+/* initials circles (patients) */
+.av-ini {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--av-size, 2.25rem);
+  height: var(--av-size, 2.25rem);
+  border-radius: 50%;
+  font-size: calc(var(--av-size, 2.25rem) * 0.36);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  vertical-align: middle;
+}
+.av-ini--accent { background: var(--accent-soft, #e7e9ff); color: var(--accent, #3442e0); }
+.av-ini--ok { background: var(--ok-soft, #dcf5e8); color: var(--ok, #1db56b); }
+.av-ini--warn { background: var(--warn-soft, #fdf0d6); color: var(--warn, #f0a020); }
+.av-ini--danger { background: var(--danger-soft, #fce2e3); color: var(--danger, #e5484d); }
+.av-ini--rose { background: var(--rose-soft, #fbe2ec); color: var(--rose, #e2477f); }
+.av-ini--grey { background: var(--grey-soft, #ecedf4); color: var(--ink-3, #7a80a3); }
+.av-ini--glass {
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.92);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}

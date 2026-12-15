@@ -1,0 +1,102 @@
+// Generates the illustrated avatars of Vigie's fictional people into src/ui/avatars.gen.js.
+//
+//   node tools/avatars.mjs                    -> writes src/ui/avatars.gen.js
+//   node tools/avatars.mjs --sheet out.html   -> also writes a contact sheet (every avatar, large and small)
+//
+// Style: « Notionists » by Zoish, licensed under CC0 1.0 (public domain), drawn through the DiceBear
+// library (@dicebear/core + @dicebear/collection, MIT). Every option is chosen by hand per person
+// (no random gesture or body icon), so the avatars stay the same from one build to the next.
+// Nothing here is a real person: names and faces are invented for the concept.
+import { createAvatar } from '@dicebear/core';
+import { notionists } from '@dicebear/collection';
+import { writeFile, mkdir } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+
+const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+
+// Pastel backgrounds taken from the palette (periwinkle, lilac, lavender, mint, peach, rose, sky).
+const BG = {
+  periwinkle: 'c9d2ff',
+  lilac: 'e2d6fb',
+  lavender: 'd5d8ff',
+  mint: 'cdeedd',
+  peach: 'fde3c3',
+  rose: 'fbd3e2',
+  sky: 'cfe6fb',
+};
+
+// id -> notionists options (one value per feature, so nothing is left to chance).
+export const PEOPLE = {
+  // the user: Dr Inès Morel, directrice médicale
+  // (her tall bun needs a wider framing than the others)
+  ines: { name: 'Inès Morel', bg: BG.lilac, hair: 'variant57', eyes: 'variant01', brows: 'variant10', lips: 'variant23', nose: 'variant02', body: 'variant13', glasses: 'variant08', scale: 104, translateY: 7 },
+  // the seven providers
+  rousseau: { name: 'Clara Rousseau', bg: BG.lavender, hair: 'variant41', eyes: 'variant02', brows: 'variant02', lips: 'variant22', nose: 'variant05', body: 'variant10', glasses: 'variant11' },
+  lambert: { name: 'Hugo Lambert', bg: BG.periwinkle, hair: 'variant05', eyes: 'variant01', brows: 'variant04', lips: 'variant17', nose: 'variant08', body: 'variant05', beard: 'variant02' },
+  fontaine: { name: 'Léa Fontaine', bg: BG.rose, hair: 'variant47', eyes: 'variant03', brows: 'variant06', lips: 'variant23', nose: 'variant01', body: 'variant07' },
+  benali: { name: 'Nadia Benali', bg: BG.mint, hair: 'variant28', eyes: 'variant01', brows: 'variant07', lips: 'variant03', nose: 'variant03', body: 'variant25' },
+  girard: { name: 'Thomas Girard', bg: BG.peach, hair: 'variant22', eyes: 'variant02', brows: 'variant01', lips: 'variant22', nose: 'variant06', body: 'variant16', glasses: 'variant11' },
+  haddad: { name: 'Karim Haddad', bg: BG.sky, hair: 'variant56', eyes: 'variant01', brows: 'variant05', lips: 'variant03', nose: 'variant12', body: 'variant09', beard: 'variant11' },
+  marchand: { name: 'Élise Marchand', bg: BG.lilac, hair: 'variant61', eyes: 'variant04', brows: 'variant09', lips: 'variant21', nose: 'variant04', body: 'variant13', glasses: 'variant03' },
+  // the night team (19:00)
+  ouali: { name: 'Sami Ouali', bg: BG.periwinkle, hair: 'variant33', eyes: 'variant01', brows: 'variant03', lips: 'variant22', nose: 'variant10', body: 'variant07', beard: 'variant12' },
+  perrin: { name: 'Julie Perrin', bg: BG.peach, hair: 'variant58', eyes: 'variant03', brows: 'variant06', lips: 'variant17', nose: 'variant01', body: 'variant05' },
+  aubert: { name: 'Antoine Aubert', bg: BG.mint, hair: 'variant21', eyes: 'variant05', brows: 'variant08', lips: 'variant03', nose: 'variant14', body: 'variant20', glasses: 'variant08', beard: 'variant10' },
+};
+
+function render(id, p) {
+  const svg = createAvatar(notionists, {
+    seed: id,
+    backgroundColor: [p.bg],
+    backgroundType: ['solid'],
+    radius: 0, // the circle is drawn by CSS (avatars.js)
+    scale: p.scale ?? 112, // a little closer on the face than the default framing
+    translateY: p.translateY ?? 4,
+    hair: [p.hair], eyes: [p.eyes], brows: [p.brows], lips: [p.lips], nose: [p.nose], body: [p.body],
+    glasses: p.glasses ? [p.glasses] : undefined, glassesProbability: p.glasses ? 100 : 0,
+    beard: p.beard ? [p.beard] : undefined, beardProbability: p.beard ? 100 : 0,
+    gestureProbability: 0,
+    bodyIconProbability: 0,
+  }).toString();
+  return clean(id, svg);
+}
+
+// Removes the RDF metadata (the credit lives in this file and in avatars.gen.js), prefixes every id
+// so several avatars inlined in one page could never clash, and drops redundant whitespace.
+function clean(id, svg) {
+  let s = svg.replace(/<metadata[\s\S]*?<\/metadata>/g, '');
+  const ids = [...s.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
+  for (const old of ids) {
+    const neu = `av-${id}-${old}`;
+    s = s.split(`id="${old}"`).join(`id="${neu}"`).split(`url(#${old})`).join(`url(#${neu})`).split(`href="#${old}"`).join(`href="#${neu}"`);
+  }
+  return s.replace(/>\s+</g, '><').replace(/\s{2,}/g, ' ').trim();
+}
+
+const out = {};
+for (const [id, p] of Object.entries(PEOPLE)) out[id] = render(id, p);
+
+const header = `// GENERATED by tools/avatars.mjs — do not edit by hand (run: node tools/avatars.mjs).
+// Illustrated avatars of the FICTIONAL people of Vigie (no real person is depicted).
+// Artwork: « Notionists » by Zoish, CC0 1.0 (public domain), via DiceBear (MIT).
+// id -> standalone SVG string (ids prefixed with av-<id>-, metadata removed).
+`;
+const body = `export default {\n${Object.entries(out).map(([id, svg]) => `  ${id}: ${JSON.stringify(svg)},`).join('\n')}\n};\n`;
+const target = path.join(root, 'src/ui/avatars.gen.js');
+await mkdir(path.dirname(target), { recursive: true });
+await writeFile(target, header + body);
+const kb = (header + body).length / 1024;
+console.log(`src/ui/avatars.gen.js  ${Object.keys(out).length} avatars  ${kb.toFixed(0)} KB`);
+
+const i = process.argv.indexOf('--sheet');
+if (i > 0 && process.argv[i + 1]) {
+  const uri = (svg) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  const cells = Object.entries(out).map(([id, svg]) => `<figure><img src="${uri(svg)}" class="big"><img src="${uri(svg)}" class="mid"><img src="${uri(svg)}" class="sm"><figcaption><b>${PEOPLE[id].name}</b><br>${id}</figcaption></figure>`);
+  await writeFile(process.argv[i + 1], `<!doctype html><meta charset="utf-8"><style>
+body{margin:0;padding:24px;background:#EEF0F9;font:13px/1.3 system-ui,sans-serif;color:#0D1230;display:grid;grid-template-columns:repeat(6,1fr);gap:18px;width:1152px}
+figure{margin:0;display:grid;grid-template-columns:auto auto;gap:6px 10px;align-items:end;background:rgba(255,255,255,.7);border-radius:18px;padding:12px}
+img{border-radius:50%;display:block}.big{width:112px;height:112px;grid-row:span 2}.mid{width:44px;height:44px}.sm{width:28px;height:28px}
+figcaption{grid-column:1/-1}</style>${cells.join('')}`);
+  console.log(process.argv[i + 1]);
+}
