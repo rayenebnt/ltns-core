@@ -1,0 +1,15 @@
+{
+  "name": "ltns-lecture-rapide",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Défi de lecture rapide pour TikTok (un mot à la fois, lettre rouge, vitesse qui monte) qui se termine sur un site qui s’assemble et l’offre LTNS°",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "watch": "node build.mjs --watch",
+    "render": "node tools/render.mjs"
+  },
+  "dependencies": {
+    "esbuild": "0.28.2"
+  }
+}

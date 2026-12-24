@@ -1,0 +1,254 @@
+/*@FONTS@*/
+/* Polices : EB Garamond, Space Grotesk, Inter Tight, JetBrains Mono — licence SIL Open Font License 1.1
+   (textes complets dans src/fonts/). */
+
+:root {
+  --cream: #f5f3ee;   /* fond clair de ltns.fr */
+  --ink: #16161a;
+  --red: #b3152f;
+  --night: #0a0a0c;   /* fond sombre de ltns.fr */
+  --paper: #ece9e2;
+  --red-night: #ff4659;
+  --teal: #5cc8e0;    /* accent de ltns.fr, éclairci pour le fond sombre */
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  background: var(--cream);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-font-smoothing: antialiased;
+}
+body.dark { background: var(--night); }
+body.playing { cursor: none; }
+
+/* Le cadre épouse l’écran et coupe ce qui dépasse : la page ne s’élargit jamais (iPhone). */
+#frame { position: fixed; inset: 0; overflow: hidden; }
+
+/* La scène : 1080 × 1920 (format TikTok), mise à l’échelle de l’écran par main.js */
+#stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1080px;
+  height: 1920px;
+  transform-origin: 0 0;
+  overflow: hidden;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: 'EB Garamond', Georgia, serif;
+}
+#stage.dark { background: var(--night); color: var(--paper); }
+
+.glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 75% 42% at 50% 39%, rgba(255, 255, 255, .8), rgba(255, 255, 255, 0) 72%);
+  pointer-events: none;
+}
+#stage.dark .glow { background: radial-gradient(ellipse 75% 42% at 50% 39%, rgba(255, 255, 255, .05), rgba(255, 255, 255, 0) 72%); }
+
+.nb { display: inline-block; width: .16em; }
+
+/* La question */
+.q {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 486px;
+  text-align: center;
+  font-style: italic;
+  font-size: 54px;
+  line-height: 1;
+}
+
+/* Le bandeau de lecture */
+.band { position: absolute; left: 0; top: 640px; width: 1080px; height: 196px; will-change: transform, opacity; }
+.rule { position: absolute; left: 0; right: 0; height: 2px; background: rgba(22, 22, 26, .2); }
+.rule.top { top: 0; }
+.rule.bot { bottom: 0; }
+.tick { position: absolute; left: 539px; width: 2px; height: 32px; background: rgba(22, 22, 26, .34); }
+.tick.top { top: 0; }
+.tick.bot { bottom: 0; }
+#stage.dark .rule { background: rgba(236, 233, 226, .2); }
+#stage.dark .tick { background: rgba(236, 233, 226, .36); }
+
+.wfont {
+  font-family: 'EB Garamond', Georgia, serif;
+  font-weight: 400;
+  font-size: 118px;
+  line-height: 1;
+  white-space: pre;
+  font-kerning: normal;
+}
+.word { position: absolute; left: 540px; top: 50%; visibility: hidden; }
+.orp { color: var(--red); }
+#stage.dark .orp { color: var(--red-night); }
+.measure { position: absolute; left: 0; top: -2000px; visibility: hidden; }
+
+/* La vitesse */
+.speed {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 884px;
+  text-align: center;
+  font-style: italic;
+  font-size: 48px;
+  line-height: 1;
+}
+
+/* Consigne de lancement (avant la lecture seulement) */
+.hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 1300px;
+  text-align: center;
+  font: 500 36px/1.3 'Inter Tight', sans-serif;
+  color: rgba(22, 22, 26, .55);
+}
+.hint small { display: block; margin-top: 16px; font-size: 25px; font-weight: 400; color: rgba(22, 22, 26, .4); }
+body:not(.idle) .hint { display: none; }
+
+/* ---------- Le site qui s’assemble ---------- */
+.shot { position: absolute; inset: 0; visibility: hidden; transform-origin: 670px 1000px; will-change: transform, opacity; }
+
+.phone { position: absolute; left: 440px; top: 540px; width: 460px; height: 920px; }
+.screen {
+  position: absolute;
+  inset: 0;
+  border-radius: 58px;
+  background: #f7f4ee;
+  overflow: hidden;
+  box-shadow: 0 50px 110px rgba(0, 0, 0, .6), 0 0 0 1px rgba(255, 255, 255, .06);
+  font-family: 'Inter Tight', sans-serif;
+  color: #1b1b1f;
+}
+.bezel {
+  position: absolute;
+  inset: -17px;
+  border-radius: 75px;
+  border: 17px solid #1c1c21;
+  box-shadow: 0 0 0 2px #34343c, inset 0 0 0 2px #050506;
+  pointer-events: none;
+  opacity: 0;
+}
+.island { position: absolute; top: 14px; left: 50%; width: 124px; height: 36px; margin-left: -62px; border-radius: 20px; background: #050506; }
+
+.l1 { position: absolute; left: 0; right: 0; top: 0; opacity: 0; }
+.s-head { display: flex; align-items: center; justify-content: space-between; height: 56px; margin: 66px 30px 0; }
+.s-head b { font: 500 33px/1 'EB Garamond', serif; letter-spacing: .01em; }
+.burger { display: grid; gap: 6px; width: 30px; }
+.burger i { display: block; height: 3px; border-radius: 2px; background: #1b1b1f; }
+.hero {
+  margin: 12px 18px 0;
+  padding: 30px 28px 28px;
+  border-radius: 30px;
+  background: #1f3d35;
+  color: #f3efe6;
+}
+.eyebrow { font-size: 15px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; opacity: .72; }
+.hero h2 { margin-top: 18px; font: 500 70px/.95 'EB Garamond', serif; letter-spacing: -.01em; }
+.lede { margin-top: 18px; font-size: 20px; line-height: 1.35; opacity: .82; }
+.ctas { display: flex; gap: 12px; margin-top: 26px; }
+.btn { padding: 15px 24px; border-radius: 999px; font-size: 20px; font-weight: 600; white-space: nowrap; }
+.btn.fill { background: #f0b54a; color: #1b1b1f; }
+.btn.line { box-shadow: inset 0 0 0 2px rgba(243, 239, 230, .55); }
+
+.form {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  top: 566px;
+  padding: 22px 24px 22px;
+  border-radius: 26px;
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(31, 61, 53, .12);
+  opacity: 0;
+}
+.form h3 { font: 500 34px/1 'EB Garamond', serif; }
+.field {
+  margin-top: 14px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: #f3f1ec;
+  font-size: 19px;
+  color: #8a8a92;
+}
+.field.area { min-height: 50px; color: #1b1b1f; }
+.caret { display: inline-block; width: 2px; height: 20px; margin-left: 2px; vertical-align: -3px; background: #1f3d35; }
+.send {
+  position: absolute;
+  right: 24px;
+  top: 20px;
+  padding: 11px 20px;
+  border-radius: 999px;
+  background: #1b1b1f;
+  color: #f3efe6;
+  font-size: 18px;
+  font-weight: 600;
+}
+.form.sent .send { background: #2f8f5b; }
+
+.url {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  bottom: 20px;
+  height: 52px;
+  border-radius: 26px;
+  background: rgba(235, 231, 222, .96);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font: 500 21px/1 'JetBrains Mono', monospace;
+  color: #2b2b31;
+  opacity: 0;
+}
+.lock { position: relative; width: 14px; height: 11px; margin-top: 6px; border-radius: 2px; background: #2b2b31; }
+.lock::before { content: ''; position: absolute; left: 2px; top: -9px; width: 6px; height: 9px; border: 2px solid #2b2b31; border-bottom: 0; border-radius: 6px 6px 0 0; }
+.live {
+  margin-left: 10px;
+  padding: 7px 12px 7px 26px;
+  position: relative;
+  border-radius: 999px;
+  background: rgba(47, 143, 91, .12);
+  color: #23764a;
+  font: 600 16px/1 'Inter Tight', sans-serif;
+}
+.live::before { content: ''; position: absolute; left: 11px; top: 50%; width: 9px; height: 9px; margin-top: -4.5px; border-radius: 50%; background: #2f8f5b; }
+.live.on::before { box-shadow: 0 0 0 5px rgba(47, 143, 91, .22); }
+
+.snippet {
+  position: absolute;
+  left: 36px;
+  top: 1296px;
+  width: 480px;
+  padding: 24px 28px 26px;
+  border-radius: 24px;
+  background: #fff;
+  color: #1b1b1f;
+  font-family: 'Inter Tight', sans-serif;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, .45);
+  transform-origin: 30% 50%;
+  opacity: 0;
+}
+.sn-site { display: flex; align-items: center; gap: 14px; }
+.fav { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #1f3d35; color: #f3efe6; font: 500 22px/1 'EB Garamond', serif; font-style: normal; }
+.sn-site b { display: block; font-size: 20px; font-weight: 600; }
+.sn-site small { display: block; margin-top: 3px; font-size: 17px; color: #6b6b75; }
+.sn-title { margin-top: 14px; font-size: 28px; font-weight: 600; line-height: 1.15; color: #2747c4; }
+.sn-desc { margin-top: 8px; font-size: 19px; line-height: 1.4; color: #4b4b55; }
+
+/* ---------- Fin : logo + offre ---------- */
+.end { position: absolute; left: 0; right: 0; top: 690px; text-align: center; color: var(--paper); visibility: hidden; }
+.logo { font: 700 230px/1 'Space Grotesk', sans-serif; letter-spacing: -.045em; opacity: 0; }
+.logo span { color: var(--red-night); }
+.tag { margin-top: 30px; font: italic 400 64px/1.1 'EB Garamond', serif; opacity: 0; }
+.offer { margin-top: 62px; font: 600 48px/1.1 'Inter Tight', sans-serif; opacity: 0; }
+.site { margin-top: 22px; font: 500 46px/1 'JetBrains Mono', monospace; color: var(--teal); opacity: 0; }
