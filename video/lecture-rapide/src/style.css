@@ -114,136 +114,46 @@ body.playing { cursor: none; }
 .hint small { display: block; margin-top: 16px; font-size: 25px; font-weight: 400; color: rgba(22, 22, 26, .4); }
 body:not(.idle) .hint { display: none; }
 
-/* ---------- Le site qui s’assemble ---------- */
-.shot { position: absolute; inset: 0; visibility: hidden; transform-origin: 670px 1000px; will-change: transform, opacity; }
+/* ---------- Le vrai site de PMSB, sur téléphone ---------- */
+.shot { position: absolute; inset: 0; visibility: hidden; transform-origin: 540px 996px; will-change: transform, opacity; }
 
-.phone { position: absolute; left: 440px; top: 540px; width: 460px; height: 920px; }
+/* Écran au format exact des captures (780 × 1688) : 440 × 952 */
+.phone { position: absolute; left: 320px; top: 520px; width: 440px; height: 952px; }
 .screen {
   position: absolute;
   inset: 0;
-  border-radius: 58px;
-  background: #f7f4ee;
+  border-radius: 54px;
+  background: #0b0b0d;
   overflow: hidden;
-  box-shadow: 0 50px 110px rgba(0, 0, 0, .6), 0 0 0 1px rgba(255, 255, 255, .06);
-  font-family: 'Inter Tight', sans-serif;
-  color: #1b1b1f;
+  box-shadow: 0 50px 110px rgba(0, 0, 0, .65), 0 0 0 1px rgba(255, 255, 255, .06);
+  transform: translateZ(0); /* coins arrondis nets sur les vidéos */
+}
+.clip { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; opacity: 0; }
+.pied { overflow: hidden; background: #0b0b0d; }
+.pied-in { position: absolute; left: 0; top: 0; width: 440px; transform-origin: 0 0; will-change: transform; }
+.pied-in img { display: block; width: 440px; height: auto; }
+/* Trait sous « LTNS » (montage) : position dans l’image à 440 px de large */
+.trace {
+  position: absolute;
+  left: 190.5px;
+  top: 1043px;
+  width: 40px;
+  height: 2.4px;
+  border-radius: 2px;
+  background: var(--red-night);
+  box-shadow: 0 0 8px rgba(255, 70, 89, .9);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
 }
 .bezel {
   position: absolute;
-  inset: -17px;
-  border-radius: 75px;
-  border: 17px solid #1c1c21;
+  inset: -16px;
+  border-radius: 70px;
+  border: 16px solid #1c1c21;
   box-shadow: 0 0 0 2px #34343c, inset 0 0 0 2px #050506;
   pointer-events: none;
-  opacity: 0;
 }
-.island { position: absolute; top: 14px; left: 50%; width: 124px; height: 36px; margin-left: -62px; border-radius: 20px; background: #050506; }
-
-.l1 { position: absolute; left: 0; right: 0; top: 0; opacity: 0; }
-.s-head { display: flex; align-items: center; justify-content: space-between; height: 56px; margin: 66px 30px 0; }
-.s-head b { font: 500 33px/1 'EB Garamond', serif; letter-spacing: .01em; }
-.burger { display: grid; gap: 6px; width: 30px; }
-.burger i { display: block; height: 3px; border-radius: 2px; background: #1b1b1f; }
-.hero {
-  margin: 12px 18px 0;
-  padding: 30px 28px 28px;
-  border-radius: 30px;
-  background: #1f3d35;
-  color: #f3efe6;
-}
-.eyebrow { font-size: 15px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; opacity: .72; }
-.hero h2 { margin-top: 18px; font: 500 70px/.95 'EB Garamond', serif; letter-spacing: -.01em; }
-.lede { margin-top: 18px; font-size: 20px; line-height: 1.35; opacity: .82; }
-.ctas { display: flex; gap: 12px; margin-top: 26px; }
-.btn { padding: 15px 24px; border-radius: 999px; font-size: 20px; font-weight: 600; white-space: nowrap; }
-.btn.fill { background: #f0b54a; color: #1b1b1f; }
-.btn.line { box-shadow: inset 0 0 0 2px rgba(243, 239, 230, .55); }
-
-.form {
-  position: absolute;
-  left: 18px;
-  right: 18px;
-  top: 566px;
-  padding: 22px 24px 22px;
-  border-radius: 26px;
-  background: #fff;
-  box-shadow: 0 10px 30px rgba(31, 61, 53, .12);
-  opacity: 0;
-}
-.form h3 { font: 500 34px/1 'EB Garamond', serif; }
-.field {
-  margin-top: 14px;
-  padding: 12px 16px;
-  border-radius: 14px;
-  background: #f3f1ec;
-  font-size: 19px;
-  color: #8a8a92;
-}
-.field.area { min-height: 50px; color: #1b1b1f; }
-.caret { display: inline-block; width: 2px; height: 20px; margin-left: 2px; vertical-align: -3px; background: #1f3d35; }
-.send {
-  position: absolute;
-  right: 24px;
-  top: 20px;
-  padding: 11px 20px;
-  border-radius: 999px;
-  background: #1b1b1f;
-  color: #f3efe6;
-  font-size: 18px;
-  font-weight: 600;
-}
-.form.sent .send { background: #2f8f5b; }
-
-.url {
-  position: absolute;
-  left: 22px;
-  right: 22px;
-  bottom: 20px;
-  height: 52px;
-  border-radius: 26px;
-  background: rgba(235, 231, 222, .96);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  font: 500 21px/1 'JetBrains Mono', monospace;
-  color: #2b2b31;
-  opacity: 0;
-}
-.lock { position: relative; width: 14px; height: 11px; margin-top: 6px; border-radius: 2px; background: #2b2b31; }
-.lock::before { content: ''; position: absolute; left: 2px; top: -9px; width: 6px; height: 9px; border: 2px solid #2b2b31; border-bottom: 0; border-radius: 6px 6px 0 0; }
-.live {
-  margin-left: 10px;
-  padding: 7px 12px 7px 26px;
-  position: relative;
-  border-radius: 999px;
-  background: rgba(47, 143, 91, .12);
-  color: #23764a;
-  font: 600 16px/1 'Inter Tight', sans-serif;
-}
-.live::before { content: ''; position: absolute; left: 11px; top: 50%; width: 9px; height: 9px; margin-top: -4.5px; border-radius: 50%; background: #2f8f5b; }
-.live.on::before { box-shadow: 0 0 0 5px rgba(47, 143, 91, .22); }
-
-.snippet {
-  position: absolute;
-  left: 36px;
-  top: 1296px;
-  width: 480px;
-  padding: 24px 28px 26px;
-  border-radius: 24px;
-  background: #fff;
-  color: #1b1b1f;
-  font-family: 'Inter Tight', sans-serif;
-  box-shadow: 0 30px 70px rgba(0, 0, 0, .45);
-  transform-origin: 30% 50%;
-  opacity: 0;
-}
-.sn-site { display: flex; align-items: center; gap: 14px; }
-.fav { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #1f3d35; color: #f3efe6; font: 500 22px/1 'EB Garamond', serif; font-style: normal; }
-.sn-site b { display: block; font-size: 20px; font-weight: 600; }
-.sn-site small { display: block; margin-top: 3px; font-size: 17px; color: #6b6b75; }
-.sn-title { margin-top: 14px; font-size: 28px; font-weight: 600; line-height: 1.15; color: #2747c4; }
-.sn-desc { margin-top: 8px; font-size: 19px; line-height: 1.4; color: #4b4b55; }
+.cam { position: absolute; top: 12px; left: 50%; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; background: #050506; box-shadow: 0 0 0 2px #121216; }
 
 /* ---------- Fin : logo + offre ---------- */
 .end { position: absolute; left: 0; right: 0; top: 690px; text-align: center; color: var(--paper); visibility: hidden; }

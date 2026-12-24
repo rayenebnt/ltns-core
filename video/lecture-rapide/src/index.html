@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#f5f3ee">
 <title>Lecture rapide LTNS°</title>
-<meta name="claude:search" content="Défi de lecture rapide au format vidéo vertical : les mots s’affichent un par un, une lettre rouge au centre, et la vitesse monte de 220 à 480 mots par minute. On touche l’écran pour lancer, avec un son créé dans la page. Fond crème puis noir, un site qui s’assemble sur un téléphone, puis le logo LTNS° et son offre. Aussi appelé speed reading, RSVP ou lecture accélérée.">
+<meta name="claude:search" content="Défi de lecture rapide au format vidéo vertical : les mots s’affichent un par un, une lettre rouge au centre, et la vitesse monte de 220 à 480 mots par minute. On touche l’écran pour lancer, avec un son créé dans la page. Fond crème puis noir, puis le vrai site d’un client de LTNS° sur un téléphone, et le logo LTNS°. Aussi appelé speed reading, RSVP ou lecture accélérée.">
 <!--@STYLE@-->
 </head>
 <body class="idle">
@@ -23,41 +23,23 @@
 
   <p class="speed" id="speed"><span id="wpm">220</span> mots/min</p>
 
-  <!-- Le site qui s’assemble (exemple générique : « ton nom », « ton métier ») -->
+  <!-- Le vrai site de PMSB, sur téléphone : captures du site de production (coordonnées masquées) -->
   <div class="shot" id="shot">
     <div class="phone" id="phone">
       <div class="screen">
-        <div class="l1" id="l1">
-          <header class="s-head"><b>Ton nom</b><i class="burger"><i></i><i></i><i></i></i></header>
-          <section class="hero">
-            <p class="eyebrow">Ta ville · sur rendez-vous</p>
-            <h2>Ton métier,<br>en grand.</h2>
-            <p class="lede">Ce que tu fais, dit simplement. Et un bouton pour t’appeler.</p>
-            <div class="ctas"><span class="btn fill">Appeler</span><span class="btn line">Devis gratuit</span></div>
-          </section>
-        </div>
-        <section class="form" id="form">
-          <h3>Une question<span class="nb"></span>?</h3>
-          <div class="field">Ton nom</div>
-          <div class="field area"><span id="typed"></span><i class="caret"></i></div>
-          <span class="send">Envoyer</span>
-        </section>
-        <div class="url" id="url"><i class="lock"></i>ton-nom.fr<span class="live" id="live">En ligne</span></div>
+        <video class="clip" id="v-accueil" muted playsinline preload="auto"></video>
+        <video class="clip" id="v-pluie" muted playsinline preload="auto"></video>
+        <video class="clip" id="v-compare" muted playsinline preload="auto"></video>
+        <div class="clip pied" id="v-pied"><div class="pied-in" id="pied-in"><img id="pied-img" alt="Pied de page du site de PMSB : « Site réalisé par LTNS »"><i class="trace" id="trace"></i></div></div>
       </div>
-      <div class="bezel" id="bezel"><i class="island"></i></div>
-    </div>
-
-    <div class="snippet" id="snippet">
-      <div class="sn-site"><i class="fav">T</i><span><b>Ton nom</b><small>ton-nom.fr</small></span></div>
-      <p class="sn-title">Ton métier à ta ville · Ton nom</p>
-      <p class="sn-desc">Sur rendez-vous à ta ville. Devis gratuit, horaires et téléphone en un coup d’œil.</p>
+      <div class="bezel"><i class="cam"></i></div>
     </div>
   </div>
 
   <div class="end" id="end">
     <div class="logo">LTNS<span>°</span></div>
     <p class="tag">Sites &amp; applis sur mesure</p>
-    <p class="offer">Site vitrine dès 490&nbsp;€ TTC</p>
+    <p class="offer">Devis gratuit sous 48&nbsp;h</p>
     <p class="site">ltns.fr</p>
   </div>
 

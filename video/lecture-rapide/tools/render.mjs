@@ -1,6 +1,7 @@
 // Rendu MP4 1080 × 1920 de la vidéo, sans filmer l’écran.
 //   node build.mjs && node tools/render.mjs [sortie.mp4]     → dist/ltns-lecture-rapide.mp4 par défaut
-// Images : chaque image est calculée à l’instant du milieu de son intervalle (window.__lecture.seek),
+// Images : chaque image est calculée à l’instant du milieu de son intervalle (window.__lecture.seekFrame,
+// qui attend aussi l’image exacte des vidéos du site),
 // ce qui centre l’écart entre un mot et son tic (± 17 ms à 30 i/s).
 // Son : la bande son de la page, rendue hors ligne (OfflineAudioContext), passée en stéréo, puis amenée
 // à −14 LUFS par un gain fixe (mesuré) et un limiteur à −1,5 dB, sans compression supplémentaire.
@@ -53,7 +54,7 @@ const started = Date.now();
 let done = 0;
 async function worker({ page, cdp }, from, to) {
   for (let i = from; i < to; i++) {
-    await page.evaluate((t) => window.__lecture.seek(t), (i + 0.5) / FPS);
+    await page.evaluate((t) => window.__lecture.seekFrame(t), (i + 0.5) / FPS);
     const { data } = await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 94, optimizeForSpeed: true });
     writeFileSync(join(TMP, `${String(i).padStart(5, '0')}.jpg`), Buffer.from(data, 'base64'));
     if (++done % 150 === 0) console.log(`  ${done}/${total} (${((Date.now() - started) / 1000).toFixed(0)} s)`);

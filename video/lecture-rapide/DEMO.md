@@ -1,7 +1,8 @@
 # Lecture rapide LTNS° : mode d’emploi
 
 **La vidéo est prête** : `ltns-lecture-rapide.mp4` (dans le projet : `dist/ltns-lecture-rapide.mp4`),
-1080 × 1920, 32 secondes, avec le son. Tu peux la publier telle quelle.
+1080 × 1920, 36 secondes, avec le son. Elle montre le vrai site de PMSB : **ne la publie qu’avec le
+oui écrit de PMSB** (voir « Avant de publier »).
 
 La page `lecture.html` (dans le projet : `dist/lecture.html`) est la même vidéo, jouée en direct : un
 seul fichier, qui marche sans internet. Elle sert à la revoir, à la montrer sur un écran ou à la
@@ -11,8 +12,10 @@ refaire après une modification.
 
 Le principe des vidéos « Jusqu’à quelle vitesse tu peux lire ? » : un mot à la fois, une lettre rouge
 à fixer au centre, et une vitesse qui monte, de 220 à 480 mots par minute. Le spectateur reste pour
-savoir s’il tient le rythme. La chute amène à LTNS° : coupure au noir, « Ton site, signé LTNS°. », un
-site qui s’assemble sur un téléphone, puis le logo et l’offre.
+savoir s’il tient le rythme. La chute amène à un vrai projet de LTNS° : coupure au noir, « Un vrai
+site, un vrai client. », puis le site de PMSB (ravalement de façade en Île-de-France) sur un
+téléphone, plan par plan, jusqu’à la mention « Site réalisé par LTNS » de son bas de page. Puis le
+logo.
 
 Rien n’est repris de la vidéo qui a servi de modèle (@blackandwhiteladefense) : ni image, ni son, ni
 texte, ni couleurs. Seul le principe du défi est le même, et il circule beaucoup sur TikTok.
@@ -22,9 +25,12 @@ texte, ni couleurs. Seul le principe du défi est le même, et il circule beauco
 | Temps | À l’écran |
 |---|---|
 | 0 à 21 s | Fond crème. « Jusqu’à quelle vitesse tu peux lire ? », un mot à la fois, la lettre rouge sous le repère. La vitesse s’affiche dessous : 220, 260, 310, 360, 420, puis 480 mots/min |
-| 21 s | Coupure au noir. Quatre mots lents : « Ton », « site, », « signé », « LTNS°. » |
-| 23,5 à 28 s | Un téléphone monte et le site s’y construit, couche par couche ; chaque couche est nommée dans le bandeau : « Design créé pour toi. », « Lisible sur téléphone. », « Formulaire de contact. », « Les bases pour Google. », « Première année en ligne offerte. » |
-| 28 à 32 s | Logo LTNS°, « Sites & applis sur mesure », « Site vitrine dès 490 € TTC », « ltns.fr » |
+| 21 s | Coupure au noir. Six mots lents : « Un vrai site, un vrai client. » Pendant « client. », un téléphone monte |
+| 24 à 26 s | L’accueil du site de PMSB (le mur de pierre, « PMSB »), puis la page défile. Dans le bandeau : « PMSB, ravalement de façade en Île-de-France. » |
+| 26 à 28 s | La page Étanchéité : la pluie du site tombe sur l’écran. « Sur sa page étanchéité, il pleut. » |
+| 28 à 30 s | La page Réalisations : la poignée passe d’avant à après. « Sa page réalisations : avant, après. » |
+| 30 à 32,5 s | Le bas de page défile, zoom sur « Site réalisé par LTNS », souligné en rouge. « Site réalisé par LTNS°. » |
+| 32,5 à 36 s | Logo LTNS°, « Sites & applis sur mesure », « Devis gratuit sous 48 h », « ltns.fr » |
 
 Le texte du défi, palier par palier :
 
@@ -42,9 +48,18 @@ Le texte du défi, palier par palier :
 
 Le son est créé par la page, rien n’est emprunté : un tic par mot, une nappe grave qui monte à
 chaque palier, un souffle qui grimpe avant la coupure, un impact grave, une note par mot du passage au
-noir, un petit choc par couche du site, la frappe du formulaire, une clochette quand « En ligne »
-apparaît, puis un accord doux sous le logo. Le volume est réglé comme celui des autres vidéos TikTok
+noir, un petit choc à chaque plan du site, un glissé quand la page défile et quand la poignée passe,
+un « plic » sur chaque vraie goutte de la page Étanchéité, une clochette quand « LTNS » est souligné,
+puis un accord doux sous le logo. Le volume est réglé comme celui des autres vidéos TikTok
 (−14 LUFS).
+
+## Avant de publier : l’accord de PMSB
+
+C’est la règle des vrais projets (`video/vrais-sites/README.md`) : rien ne sort sans le oui écrit du
+client. Cette vidéo montre le site de PMSB et deux photos de chantier (l’avant et l’après du
+comparateur). Vérifie que le oui de PMSB couvre aussi cette vidéo ; sinon, demande-le avant de la
+publier. Sans accord, la version précédente (site exemple « Ton nom », sans client) reste dans
+l’historique du dépôt (commit 61b40ac).
 
 ## Publier
 
@@ -54,24 +69,26 @@ apparaît, puis un accord doux sous le logo. Le volume est réglé comme celui d
 2. **La couverture** : la toute première image (la question et « Fixe », avec son « i » rouge). On
    comprend le défi d’un coup d’œil.
 3. **La description** (exemple) :
-   « Défi lecture rapide : tu as lâché à quelle vitesse ? 220, 310, 480 ? Tes clients, eux, jugent ton
-   site en 50 millisecondes. LTNS° : site vitrine dès 490 € TTC, applis sur devis. ltns.fr
-   #lecturerapide #siteinternet #creationsiteweb #petiteentreprise #tpe »
+   « Défi lecture rapide : tu as lâché à quelle vitesse ? 220, 310, 480 ? À la fin, un vrai site :
+   PMSB, ravalement de façade en Île-de-France, site réalisé par LTNS°. Le tien ? Devis gratuit sous
+   48 h, lien en bio. #lecturerapide #siteinternet #creationsiteweb #ravalement #artisanbtp »
 4. **Le commentaire épinglé** (exemple) :
    « Les 50 millisecondes : Lindgaard et al., 2006 (revue Behaviour & Information Technology), le temps
-   qu’il faut pour se faire une première impression visuelle d’une page web. Le site de la vidéo est un
-   exemple, pas un client. Tu veux le tien ? ltns.fr »
+   qu’il faut pour se faire une première impression visuelle d’une page web. Le site de la fin est un
+   vrai projet LTNS° : PMSB, ravalement de façade en Île-de-France. Tu veux le tien ? ltns.fr »
 5. **La mention commerciale** : active « Contenu commercial », puis « Votre marque » : la vidéo fait la
    promotion de LTNS°.
 6. **Le crédit (facultatif)** : « format inspiré d’une vidéo de @blackandwhiteladefense ». Rien n’est
    repris, mais le clin d’œil est apprécié.
 7. **Les commentaires** : les gens vont donner leur vitesse. Réponds avec la tienne, ou par une
-   question (« Et ton site, il tient le rythme ? »).
+   question (« Et ton site, il tient le rythme ? »). Si on te demande le prix du site de PMSB, ne
+   donne pas de chiffre en public : réponds « devis gratuit sous 48 h ».
 
 ## Rejouer la page
 
 Ouvre `lecture.html` dans **Chrome** (Safari et Firefox n’ont pas été testés), puis touche l’écran ou
-clique pour lancer. La vidéo est au centre, le fond prend sa couleur jusqu’aux bords.
+clique pour lancer. La vidéo est au centre, le fond prend sa couleur jusqu’aux bords. Les images du
+site de PMSB sont dans le fichier (3,8 Mo en tout).
 
 | Touche | Effet |
 |---|---|
@@ -94,14 +111,22 @@ n’entends rien après un toucher, désactive le mode silencieux.
 
 Pour refaire le MP4 après une modification du texte ou du rythme : voir [README.md](README.md).
 
-## Ce qui est vrai, ce qui est un exemple
+## Ce qui est vrai, ce qui est du montage
 
-- Le site du téléphone est un **exemple générique** : « Ton nom », « Ton métier », « Ta ville »,
-  ton-nom.fr (une adresse qui ne mène à aucun site, vérifié le 24 décembre 2026). Ce n’est pas un
-  client. La fiche de résultat de recherche n’a ni le logo ni les couleurs de Google.
-- Les cinq couches reprennent la formule **Essentiel** de ltns.fr (490 € TTC) : design créé pour le
-  client, lisible sur ordinateur et téléphone, formulaire de contact, les bases pour être trouvé sur
-  Google, première année en ligne offerte. Aucune promesse de place sur Google.
+- **PMSB est un vrai client de LTNS°** : le site du téléphone est le sien, réalisé par LTNS° (il est
+  dans les réalisations de ltns.fr). Son adresse n’apparaît pas dans la vidéo.
+- **Les images du téléphone sont des captures du site en production**, faites pour les vidéos « vrais
+  projets » (`video/vrais-sites/v02-pmsb-souris` et `v05-pmsb-pluie`) : l’accueil et son défilement,
+  la page Étanchéité (la pluie automatique du site, sans aucun geste), la page Réalisations (la
+  poignée déplacée pendant la capture), le bas de page (coordonnées, réseaux et badge floutés à la
+  source). Rien n’est ajouté dans l’écran.
+- **Le montage**, jamais présenté comme le site : le téléphone (dessiné, sans marque), les fondus
+  entre les plans, le défilement et le zoom du bas de page, le trait rouge sous « LTNS », le bandeau
+  de mots.
+- **Aucun prix dans la vidéo** : la ligne « Site vitrine dès 490 € TTC » de la version précédente a
+  été retirée. Juste après un vrai site, elle laisserait croire que celui-ci a coûté 490 €, alors que
+  sa formule et son prix ne sont indiqués nulle part. La fin dit « Devis gratuit sous 48 h », comme
+  les autres vidéos de vrais projets.
 - « 50 millisecondes » : Lindgaard, Fernandes, Dudek et Brown, « Attention web designers: You have
   50 milliseconds to make a good first impression! », Behaviour & Information Technology, 2006. Les
   participants jugeaient l’attrait visuel d’une page affichée 50 millisecondes, et ce jugement

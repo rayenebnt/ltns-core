@@ -1,9 +1,12 @@
 // Habillage sonore synthétisé dans la page (aucun fichier, aucune musique empruntée).
 // - un tic par mot, de plus en plus serré quand la vitesse monte ;
 // - une nappe grave qui monte d’un cran à chaque palier, puis une montée de souffle ;
-// - au passage au noir : un impact grave, puis une note par mot (« Ton site, signé LTNS°. ») ;
-// - le site qui s’assemble : un choc sourd par couche, la frappe du formulaire, une clochette « en ligne » ;
+// - au passage au noir : un impact grave, puis une note par mot (« Un vrai site, un vrai client. ») ;
+// - le vrai site de PMSB : un choc doux par plan, un glissé (défilement, poignée avant/après), un « plic »
+//   sur chaque vraie goutte de la page Étanchéité, une clochette quand « Site réalisé par LTNS » est souligné ;
 // - le logo : un accord doux jusqu’à la fin.
+
+import { DROPS } from './media.js';
 
 const VOL = 0.9;
 
@@ -158,8 +161,9 @@ function schedule(ctx, out, TL, fromT, at, live, noise) {
     noiseHit(w, 'lowpass', 1400, 0.7, 0.35, 0.3);
   }
 
-  // 4. Une note par mot du passage au noir (la, do dièse, mi, puis la aigu + mi)
-  const notes = [220, 277.18, 329.63, 440];
+  // 4. Une note par mot du passage au noir : « Un vrai site, » (la, do dièse, mi),
+  // « un vrai client. » (do dièse, mi, puis la aigu + mi)
+  const notes = [220, 277.18, 329.63, 277.18, 329.63, 440];
   TL.words.filter((w) => w.kind === 'reveal').forEach((w, i) => {
     if (w.t0 < fromT) return;
     const last = i === notes.length - 1;
@@ -181,25 +185,36 @@ function schedule(ctx, out, TL, fromT, at, live, noise) {
     live.push(src);
   }
 
-  // 6. Les couches du site
+  // 6. Les plans du vrai site : un choc doux à chaque plan, un glissé quand la page défile et quand la
+  // poignée avant/après passe, un « plic » sur chaque vraie goutte, une clochette sur « LTNS » souligné.
+  const sweep = (when, f0, f1, dur, peak) => {
+    const src = ctx.createBufferSource();
+    src.buffer = noise;
+    const bp = filter('bandpass', f0, 1.3);
+    bp.frequency.setValueAtTime(f0, when);
+    bp.frequency.exponentialRampToValueAtTime(f1, when + dur);
+    src.connect(bp);
+    bp.connect(env(when, peak, dur * 0.35, dur * 0.65));
+    src.start(when, 0.2, dur + 0.1);
+    live.push(src);
+  };
+  const plic = (when, f) => {
+    tone(when, 'sine', f, f * 2.4, 0.045, 0.13, 0.002, 0.07);
+    tone(when + 0.012, 'sine', f * 1.5, f * 3, 0.03, 0.035, 0.002, 0.05);
+  };
   const L = TL.layers;
-  if (L[0] >= fromT) thock(W(L[0]));
-  if (L[1] >= fromT) {
-    noiseHit(W(L[1]), 'highpass', 3500, 0.7, 0.22, 0.03);
-    thock(W(L[1]), 120, 0.45);
-  }
-  if (L[2] >= fromT) thock(W(L[2]), 180, 0.4);
-  for (let k = 0; k < 15; k++) {
-    const t = L[2] + 0.18 + k * 0.04;
-    if (t >= fromT) noiseHit(W(t), 'bandpass', 4200, 3, 0.12, 0.012, k * 0.31);
-  }
-  if (L[3] >= fromT) {
-    tone(W(L[3]), 'sine', 480, 980, 0.08, 0.3, 0.004, 0.12);
-    thock(W(L[3]), 200, 0.3);
-  }
-  if (L[4] + 0.12 >= fromT) {
-    bell(W(L[4] + 0.12), 1318.5, 0.16, 1.8);
-    bell(W(L[4] + 0.12), 1975.5, 0.07, 1.2);
+  if (L[0] >= fromT) thock(W(L[0]), 150, 0.4);
+  if (L[0] + 1.05 >= fromT) sweep(W(L[0] + 1.05), 1600, 480, 0.8, 0.09);
+  if (L[1] >= fromT) thock(W(L[1]), 130, 0.35);
+  DROPS.forEach((d, k) => {
+    if (L[1] + d >= fromT && L[1] + d < L[2]) plic(W(L[1] + d), [640, 760, 560, 700, 820, 600, 720, 660][k % 8]);
+  });
+  if (L[2] >= fromT) thock(W(L[2]), 170, 0.35);
+  if (L[2] + 0.2 >= fromT) sweep(W(L[2] + 0.2), 520, 2100, 1.5, 0.11);
+  if (L[3] >= fromT) thock(W(L[3]), 190, 0.3);
+  if (L[3] + 1.35 >= fromT) {
+    bell(W(L[3] + 1.35), 1318.5, 0.16, 1.8);
+    bell(W(L[3] + 1.35), 1975.5, 0.07, 1.2);
   }
 
   // 7. Le logo : grave doux + accord tenu jusqu’à la fin

@@ -18,7 +18,7 @@ Rien ici n'est publié sur le site.
 | `diagnostic/` | Les 6 premières secondes des épisodes, image par image |
 | `IDEES.md` | Les idées d'épisodes, publiés et à venir |
 | `RETENTION-TIKTOK.md` | Garder les spectateurs plus longtemps tout en faisant connaître LTNS° : 10 décisions, plan de test sur 4 semaines |
-| `lecture-rapide/` | « Jusqu’à quelle vitesse tu peux lire ? » : défi de lecture rapide qui débouche sur l’offre LTNS° (page HTML + rendu MP4 avec son) |
+| `lecture-rapide/` | « Jusqu’à quelle vitesse tu peux lire ? » : défi de lecture rapide qui débouche sur un vrai site réalisé par LTNS° (PMSB, captures du site en production ; page HTML + rendu MP4 avec son) |
 
 Chaque épisode contient son `tiktok.html` (textes, mise en scène), sa voix (`voice/01.mp3`…)
 et les fichiers produits par `sync-voice.py` (`voice.mp3`, `timing.json`, `envelope.json`).

@@ -2,3 +2,5 @@ node_modules/
 dist/
 *.log
 .frames/
+# Images du site de PMSB pour le téléphone : refaites par tools/media.sh depuis video/vrais-sites
+src/media/
